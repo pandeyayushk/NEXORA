@@ -43,5 +43,7 @@ const taskSchema=mongoose.Schema({
 },{timestamps:true}
 );
 
+taskSchema.index({ workspace: 1 });
+
 const Task=mongoose.model('Task',taskSchema);
 export default Task;
