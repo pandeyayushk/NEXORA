@@ -1,7 +1,7 @@
 
 import User from '../models/user.model.js';
 import { comparePassword, hashPassword } from '../utils/password.js';
-import generateToken from '../utils/token.js';
+import {generateToken} from '../utils/token.js';
 
 export const register = async (req, res) => {
     try {
@@ -33,7 +33,7 @@ export const register = async (req, res) => {
         // Set authentication cookie
         res.cookie('token', token, {
             httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
+            secure: process.env.NODE_ENV,
             sameSite: 'lax',
             maxAge: 60 * 60 * 1000,
         });
@@ -90,7 +90,7 @@ export const login = async (req, res) => {
         // Set authentication cookie
         res.cookie('token', token, {
             httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
+            secure: process.env.NODE_ENV,
             sameSite: 'lax',
             maxAge: 60 * 60 * 1000,
         });
@@ -111,4 +111,41 @@ export const login = async (req, res) => {
             message: 'Login failed',
         });
     }
+};
+
+export const getMe = async (req, res) => {
+    try {
+        const user = await User.findById(req.user.id).select('-password');
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: 'User not found',
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            user,
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: 'Failed to fetch user',
+        });
+    }
+};
+
+export const logout = (req, res) => {
+    res.clearCookie('token', {
+        httpOnly: true,
+        secure: process.env.NODE_ENV,
+        sameSite: 'lax',
+    });
+
+    return res.status(200).json({
+        success: true,
+        message: 'Logout successful',
+    });
 };
