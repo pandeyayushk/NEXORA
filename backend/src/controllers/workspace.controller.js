@@ -54,3 +54,34 @@ export const createWorkspace = async (req, res) => {
         await session.endSession();
     }
 };
+
+
+export const getWorkspaces = async (req, res) => {
+    try {
+        const memberships = await Membership.find({
+            user: req.user.id,
+        }).populate('workspace');
+
+        const workspaces = memberships
+            .filter((membership) => membership.workspace)
+            .map((membership) => ({
+                ...membership.workspace.toObject(),
+                role: membership.role,
+            }));
+
+        return res.status(200).json({
+            success: true,
+            count: workspaces.length,
+            workspaces,
+        });
+
+    } catch (error) {
+        console.error('Fetch workspaces error:', error);
+
+        return res.status(500).json({
+            success: false,
+            message: 'Failed to fetch workspaces',
+        });
+    }
+};
+
