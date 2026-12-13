@@ -85,3 +85,39 @@ export const getWorkspaces = async (req, res) => {
     }
 };
 
+
+export const getWorkspaceById = async (req, res) => {
+    try {
+        const { workspaceId } = req.params;
+
+        const membership = await Membership.findOne({
+            user: req.user.id,
+            workspace: workspaceId,
+        }).populate('workspace');
+
+        if (!membership || !membership.workspace) {
+            return res.status(404).json({
+                success: false,
+                message: 'Workspace not found',
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            workspace: {
+                ...membership.workspace.toObject(),
+                role: membership.role,
+            },
+        });
+
+    } catch (error) {
+        console.error('Fetch workspace error:', error);
+
+        return res.status(500).json({
+            success: false,
+            message: 'Failed to fetch workspace',
+        });
+    }
+};
+
+
