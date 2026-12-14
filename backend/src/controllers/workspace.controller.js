@@ -54,8 +54,6 @@ export const createWorkspace = async (req, res) => {
         await session.endSession();
     }
 };
-
-
 export const getWorkspaces = async (req, res) => {
     try {
         const memberships = await Membership.find({
@@ -120,4 +118,47 @@ export const getWorkspaceById = async (req, res) => {
     }
 };
 
+export const updateWorkspace = async (req, res) => {
+    try {
+        const membership = await Membership.findOne({
+            user: req.user.id,
+            workspace: req.params.workspaceId,
+        }).populate('workspace');
 
+        if (!membership || !membership.workspace) {
+            return res.status(404).json({
+                success: false,
+                message: 'Workspace not found',
+            });
+        }
+
+        if (membership.role !== 'OWNER') {
+            return res.status(403).json({
+                success: false,
+                message: 'Only workspace owners can update the workspace',
+            });
+        }
+
+        const { name, description } = req.body;
+        if (name !== undefined) membership.workspace.name = name;
+        if (description !== undefined) membership.workspace.description = description;
+
+        await membership.workspace.save();
+
+        return res.status(200).json({
+            success: true,
+            message: 'Workspace updated successfully',
+            workspace: {
+                ...membership.workspace.toObject(),
+                role: membership.role,
+            },
+        });
+    } catch (error) {
+        console.error('Update workspace error:', error);
+
+        return res.status(500).json({
+            success: false,
+            message: 'Failed to update workspace',
+        });
+    }
+};
