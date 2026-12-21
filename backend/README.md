@@ -82,6 +82,8 @@ Workspace deletion transactionally deletes its membership and task records. Deta
 
 Only existing registered users can be added, and a user can have only one membership per workspace. Owners can promote or demote members and remove memberships. The last owner cannot be demoted or removed. Membership responses include the membership ID, user ID, name, email, role, and membership creation time.
 
+`Workspace.owner` records one primary owner, while Membership records which users have the `OWNER` role and its workspace privileges. A workspace can have multiple owners. Promoting a member to `OWNER` makes that user the primary owner; demoting or removing the primary owner assigns the primary-owner reference to another remaining owner. The primary-owner reference does not grant extra authorization. Removing a member also clears that user's task assignments in the same transaction.
+
 ### Tasks
 
 | Method and path | Access | Request body or query |
@@ -103,6 +105,7 @@ Allowed priorities are `LOW`, `MEDIUM`, and `HIGH`. Status transitions are `TODO
 - Owners can update/delete workspaces and manage memberships.
 - A task can be deleted by its creator or a workspace owner.
 - Queries for task details and task lists are scoped to the workspace in the URL.
+- Task and member list endpoints currently return the full matching list; pagination is a follow-up for larger workspaces.
 - `400`: invalid IDs, request fields, values, or task transition.
 - `401`: missing, invalid, or expired login cookie.
 - `403`: authenticated user lacks the required role or browser origin is not allowed.
