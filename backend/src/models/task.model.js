@@ -43,7 +43,9 @@ const taskSchema=mongoose.Schema({
 },{timestamps:true}
 );
 
-taskSchema.index({ workspace: 1 });
+taskSchema.index({ workspace: 1, status: 1 });
+taskSchema.index({ workspace: 1, priority: 1 });
+taskSchema.index({ workspace: 1, assignee: 1 });
 
 const Task=mongoose.model('Task',taskSchema);
 export default Task;

@@ -1,4 +1,4 @@
-import { body } from 'express-validator';
+import { body, query } from 'express-validator';
 
 export const onlyAllowedBodyFields = (allowedFields, requireField = true) =>
     body().custom((value) => {
@@ -16,6 +16,18 @@ export const onlyAllowedBodyFields = (allowedFields, requireField = true) =>
         );
         if (unsupportedFields.length > 0) {
             throw new Error(`Unsupported fields: ${unsupportedFields.join(', ')}`);
+        }
+
+        return true;
+    });
+
+export const onlyAllowedQueryFields = (allowedFields) =>
+    query().custom((value) => {
+        const unsupportedFields = Object.keys(value).filter(
+            (field) => !allowedFields.includes(field)
+        );
+        if (unsupportedFields.length > 0) {
+            throw new Error(`Unsupported query fields: ${unsupportedFields.join(', ')}`);
         }
 
         return true;

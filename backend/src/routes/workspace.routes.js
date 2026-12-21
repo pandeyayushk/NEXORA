@@ -13,6 +13,13 @@ import {
     removeWorkspaceMember,
     updateWorkspaceMember,
 } from '../controllers/membership.controller.js';
+import {
+    createTask,
+    deleteTask,
+    getTaskById,
+    getWorkspaceTasks,
+    updateTask,
+} from '../controllers/task.controller.js';
 import authMiddleware from '../middleware/auth.middleware.js';
 import validate from '../middleware/validation.middleware.js';
 import {
@@ -27,6 +34,12 @@ import {
     workspaceIdValidation,
     workspaceMemberIdValidation,
 } from '../validators/workspace.validator.js';
+import {
+    createTaskValidation,
+    listTasksValidation,
+    taskIdValidation,
+    updateTaskValidation,
+} from '../validators/task.validator.js';
 
 const router = express.Router();
 
@@ -86,5 +99,45 @@ router.delete(
     validate,
     requireWorkspaceOwner,
     removeWorkspaceMember
+);
+router.post(
+    '/:workspaceId/tasks',
+    authMiddleware,
+    createTaskValidation,
+    validate,
+    requireWorkspaceMember,
+    createTask
+);
+router.get(
+    '/:workspaceId/tasks',
+    authMiddleware,
+    listTasksValidation,
+    validate,
+    requireWorkspaceMember,
+    getWorkspaceTasks
+);
+router.get(
+    '/:workspaceId/tasks/:taskId',
+    authMiddleware,
+    taskIdValidation,
+    validate,
+    requireWorkspaceMember,
+    getTaskById
+);
+router.patch(
+    '/:workspaceId/tasks/:taskId',
+    authMiddleware,
+    updateTaskValidation,
+    validate,
+    requireWorkspaceMember,
+    updateTask
+);
+router.delete(
+    '/:workspaceId/tasks/:taskId',
+    authMiddleware,
+    taskIdValidation,
+    validate,
+    requireWorkspaceMember,
+    deleteTask
 );
 export default router;
