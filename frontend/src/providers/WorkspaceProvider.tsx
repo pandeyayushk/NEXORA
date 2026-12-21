@@ -49,7 +49,7 @@ function getErrorMessage(error: unknown) {
 }
 
 export function WorkspaceProvider({ children }: PropsWithChildren) {
-  const { status: authStatus, user } = useAuth()
+  const { status: authStatus, user, refreshSession } = useAuth()
   const userId = user?._id ?? user?.id ?? null
   const [snapshot, setSnapshot] = useState<WorkspaceSnapshot>(emptySnapshot)
   const currentUserId = useRef<string | null>(null)
@@ -103,6 +103,9 @@ export function WorkspaceProvider({ children }: PropsWithChildren) {
         error: null,
       })
     } catch (requestError) {
+      if (requestError instanceof ApiError && requestError.status === 401) {
+        await refreshSession()
+      }
       if (currentUserId.current === forUserId) {
         setSnapshot((current) => current.userId === forUserId
           ? { ...current, loading: false, error: getErrorMessage(requestError) }
@@ -110,7 +113,7 @@ export function WorkspaceProvider({ children }: PropsWithChildren) {
         )
       }
     }
-  }, [loadList])
+  }, [loadList, refreshSession])
 
   const refreshWorkspaces = useCallback(async () => {
     if (currentUserId.current) await refreshForUser(currentUserId.current)
@@ -141,7 +144,13 @@ export function WorkspaceProvider({ children }: PropsWithChildren) {
   const createWorkspace = useCallback(async (input: { name: string; description?: string }) => {
     const creatingUserId = currentUserId.current
     if (!creatingUserId) throw new Error('Sign in before creating a workspace.')
-    const response = await workspaceApi.create(input)
+    let response
+    try {
+      response = await workspaceApi.create(input)
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) await refreshSession()
+      throw error
+    }
     if (currentUserId.current !== creatingUserId) {
       throw new Error('The signed-in account changed while the workspace was being created.')
     }
@@ -160,14 +169,24 @@ export function WorkspaceProvider({ children }: PropsWithChildren) {
     setSelection(created._id)
     void refreshForUser(creatingUserId, created._id)
     return created
-  }, [refreshForUser, setSelection])
+  }, [refreshForUser, refreshSession, setSelection])
 
   const updateWorkspace = useCallback(async (
     workspaceId: string,
     input: { name?: string; description?: string },
   ) => {
     const updatingUserId = currentUserId.current
-    const response = await workspaceApi.update(workspaceId, input)
+    let response
+    try {
+      response = await workspaceApi.update(workspaceId, input)
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        await refreshSession()
+      } else if (error instanceof ApiError && (error.status === 403 || error.status === 404)) {
+        await refreshWorkspaces()
+      }
+      throw error
+    }
     if (currentUserId.current === updatingUserId && updatingUserId) {
       setSnapshot((current) => current.userId === updatingUserId
         ? {
@@ -180,12 +199,21 @@ export function WorkspaceProvider({ children }: PropsWithChildren) {
       )
     }
     return response.workspace
-  }, [])
+  }, [refreshSession, refreshWorkspaces])
 
   const deleteWorkspace = useCallback(async (workspaceId: string) => {
-    await workspaceApi.delete(workspaceId)
+    try {
+      await workspaceApi.delete(workspaceId)
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        await refreshSession()
+      } else if (error instanceof ApiError && (error.status === 403 || error.status === 404)) {
+        await refreshWorkspaces()
+      }
+      throw error
+    }
     if (currentUserId.current) await refreshForUser(currentUserId.current)
-  }, [refreshForUser])
+  }, [refreshForUser, refreshSession, refreshWorkspaces])
 
   const isCurrentUser = authStatus === 'authenticated' &&
     snapshot.userId === userId && currentUserId.current === userId && !snapshot.loading

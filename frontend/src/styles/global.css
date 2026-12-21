@@ -163,6 +163,146 @@ select:focus-visible {
   padding: 0.75rem;
 }
 
+.workspace-loading-state {
+  display: flex;
+  min-height: 12rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.workspace-empty-state {
+  display: flex;
+  min-height: 22rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--surface);
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+}
+
+.workspace-empty-icon,
+.workspace-overview-icon {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 0.875rem;
+  background: var(--surface-elevated);
+  color: var(--primary);
+}
+
+.workspace-overview-panel {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--surface);
+  padding: 1.5rem;
+}
+
+.workspace-role-badge {
+  display: inline-flex;
+  min-height: 1.75rem;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  background: var(--surface-elevated);
+  padding: 0 0.625rem;
+  color: var(--muted-foreground);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.workspace-inline-link {
+  color: var(--primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.workspace-inline-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.workspace-primary-action,
+.workspace-secondary-action,
+.workspace-danger-action {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.625rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, opacity 140ms ease;
+}
+
+.workspace-primary-action {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.workspace-primary-action:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.workspace-primary-action:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.workspace-secondary-action {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--foreground);
+}
+
+.workspace-secondary-action:hover {
+  background: var(--surface-elevated);
+}
+
+.workspace-danger-action {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--destructive);
+}
+
+.workspace-danger-action:hover {
+  background: color-mix(in srgb, var(--destructive) 8%, var(--surface));
+}
+
+.dialog-danger-button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0 1rem;
+  border: 1px solid var(--destructive);
+  border-radius: 0.625rem;
+  background: var(--destructive);
+  color: var(--destructive-foreground);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dialog-danger-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
 .workspace-switcher-label,
 .workspace-popover-heading {
   margin: 0 0 0.5rem;

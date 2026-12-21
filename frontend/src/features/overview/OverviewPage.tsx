@@ -1,8 +1,14 @@
-import { ArrowRight, FolderKanban, Sparkles } from 'lucide-react'
+import { useState } from 'react'
+import { FolderKanban, LoaderCircle, Plus, RotateCw } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { PageHeader } from '@/components/shared/PageHeader'
+import { CreateWorkspaceDialog } from '@/features/workspaces/components/CreateWorkspaceDialog'
+import { useWorkspace } from '@/providers/useWorkspace'
 
 export function OverviewPage() {
+  const { selectedWorkspace, loading, loaded, error, refreshWorkspaces } = useWorkspace()
+  const [createOpen, setCreateOpen] = useState(false)
+
   return (
     <section aria-labelledby="overview-heading">
       <PageHeader
@@ -11,57 +17,78 @@ export function OverviewPage() {
         description="A clear, considered view of the work your team is moving forward."
       />
 
-      <section className="overflow-hidden rounded-2xl border border-border bg-surface">
-        <div className="grid gap-10 p-6 sm:p-9 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-center lg:p-12">
-          <div>
-            <p className="mb-5 inline-flex items-center gap-2 text-sm font-medium text-primary">
-              <Sparkles aria-hidden="true" className="size-4" />
-              A good place to begin
-            </p>
-            <h2 className="max-w-xl text-3xl font-semibold tracking-[-0.05em] text-foreground sm:text-4xl">
-              Make space for the work that matters.
-            </h2>
-            <p className="mt-4 max-w-xl text-sm leading-6 text-muted-foreground sm:text-base sm:leading-7">
-              Your team's workspace will bring projects and shared work into
-              focus. Once connected, this is where it will come together.
-            </p>
-            <Link
-              className="mt-7 inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-              to="/tasks"
-            >
-              Go to My Tasks
-              <ArrowRight aria-hidden="true" className="size-4" />
-            </Link>
-          </div>
-
-          <div aria-hidden="true" className="welcome-mark">
-            <span className="welcome-mark-orbit welcome-mark-orbit-outer" />
-            <span className="welcome-mark-orbit welcome-mark-orbit-inner" />
-            <span className="welcome-mark-core">
-              <FolderKanban className="size-8" strokeWidth={1.5} />
-            </span>
-          </div>
+      {loading && (
+        <div aria-live="polite" className="workspace-loading-state">
+          <LoaderCircle aria-hidden="true" className="size-5 animate-spin text-primary" />
+          <span>Loading your workspaces…</span>
         </div>
-      </section>
+      )}
 
-      <section
-        aria-labelledby="workspace-empty-heading"
-        className="mt-6 rounded-2xl border border-border bg-surface px-6 py-10 text-center sm:px-10 sm:py-14"
-      >
-        <span className="mx-auto grid size-12 place-items-center rounded-xl bg-surface-elevated text-muted-foreground">
-          <FolderKanban aria-hidden="true" className="size-5" />
-        </span>
-        <h2
-          className="mt-5 text-lg font-semibold tracking-[-0.025em] text-foreground"
-          id="workspace-empty-heading"
-        >
-          Your workspace is ready when you are
-        </h2>
-        <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-muted-foreground">
-          Workspace content will appear here after a workspace is connected.
-          Nothing has been added yet.
-        </p>
-      </section>
+      {!loading && error && !loaded && (
+        <section className="workspace-empty-state" role="alert">
+          <span aria-hidden="true" className="workspace-empty-icon"><FolderKanban className="size-5" /></span>
+          <h2 className="mt-5 text-lg font-semibold text-foreground">Workspaces couldn’t load</h2>
+          <p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">{error}</p>
+          <button className="workspace-primary-action mt-6" onClick={() => void refreshWorkspaces()} type="button">
+            <RotateCw aria-hidden="true" className="size-4" />
+            Try again
+          </button>
+        </section>
+      )}
+
+      {!loading && loaded && !selectedWorkspace && (
+        <section className="workspace-empty-state">
+          <span aria-hidden="true" className="workspace-empty-icon"><FolderKanban className="size-5" /></span>
+          <p className="eyebrow mt-5">A GOOD PLACE TO BEGIN</p>
+          <h2 className="text-2xl font-semibold tracking-[-0.04em] text-foreground sm:text-3xl">
+            Give shared work a home.
+          </h2>
+          <p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-muted-foreground sm:text-base">
+            Workspaces bring people and their shared projects together. Create one to give your team a clear place to organize its work.
+          </p>
+          <button className="workspace-primary-action mt-7" onClick={() => setCreateOpen(true)} type="button">
+            <Plus aria-hidden="true" className="size-4" />
+            Create workspace
+          </button>
+        </section>
+      )}
+
+      {!loading && selectedWorkspace && (
+        <div className="space-y-6">
+          {error && <p className="auth-notice" role="status">Workspace list refresh failed: {error}</p>}
+          <section aria-labelledby="selected-workspace-heading" className="workspace-overview-panel">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="eyebrow mb-0">CURRENT WORKSPACE</p>
+              <span className="workspace-role-badge">{selectedWorkspace.role === 'OWNER' ? 'Owner' : 'Member'}</span>
+            </div>
+            <div className="mt-7 flex items-start gap-4">
+              <span aria-hidden="true" className="workspace-overview-icon"><FolderKanban className="size-6" /></span>
+              <div className="min-w-0">
+                <h2 className="break-words text-2xl font-semibold tracking-[-0.04em] text-foreground sm:text-3xl" id="selected-workspace-heading">
+                  {selectedWorkspace.name}
+                </h2>
+                <p className="mt-3 max-w-2xl whitespace-pre-wrap text-sm leading-6 text-muted-foreground sm:text-base">
+                  {selectedWorkspace.description || 'No description has been added to this workspace yet.'}
+                </p>
+              </div>
+            </div>
+            <div className="mt-8 border-t border-border pt-5">
+              <p className="text-sm text-muted-foreground">
+                This is the workspace currently selected in your navigation. Shared work will be organized here.
+              </p>
+              <Link className="workspace-inline-link mt-4 inline-flex" to="/settings">Workspace settings</Link>
+            </div>
+          </section>
+          <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">
+            <h3 className="text-sm font-semibold text-foreground">A focused place for your team</h3>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">
+              Workspace members share the same home for collaboration. Task and member tools will appear here as those parts of NEXORA are connected.
+            </p>
+          </section>
+        </div>
+      )}
+
+      <CreateWorkspaceDialog onClose={() => setCreateOpen(false)} open={createOpen} />
     </section>
   )
 }

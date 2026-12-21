@@ -79,7 +79,7 @@ export function WorkspaceSwitcher() {
             role="dialog"
           >
             <p className="workspace-popover-heading">Your workspaces</p>
-            {!loaded && error && (
+            {error && (
               <div className="px-3 py-3">
                 <p className="text-xs leading-5 text-destructive" role="alert">{error}</p>
                 <button className="workspace-popover-action mt-3" onClick={() => void refreshWorkspaces()} type="button">Try again</button>
