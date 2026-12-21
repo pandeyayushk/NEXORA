@@ -225,6 +225,60 @@ test('workspace owner cannot demote the last owner', async () => {
     }
 });
 
+test('removing a member unassigns their workspace tasks in the same transaction', async () => {
+    const calls = [];
+    const session = {
+        async withTransaction(callback) { return callback(); },
+        async endSession() {},
+    };
+    const membership = {
+        _id: taskId,
+        user: userId,
+        role: 'MEMBER',
+        async deleteOne(options) {
+            calls.push(['membership-delete', options.session]);
+        },
+    };
+    const workspace = {
+        owner: { equals: () => false },
+        async save(options) {
+            calls.push(['workspace-save', options.session]);
+        },
+    };
+    const restoreSession = restoreMethod(mongoose, 'startSession', async () => session);
+    const restoreMembershipFind = restoreMethod(Membership, 'findOne', () => ({
+        session: async () => membership,
+    }));
+    const restoreWorkspaceFind = restoreMethod(Workspace, 'findById', () => ({
+        session: async () => workspace,
+    }));
+    const restoreTaskUpdate = restoreMethod(Task, 'updateMany', async (filter, update, options) => {
+        calls.push(['task-unassign', filter, update, options.session]);
+    });
+
+    try {
+        const res = response();
+        await membershipController.removeWorkspaceMember({
+            params: { workspaceId, memberId: taskId },
+        }, res);
+
+        assert.equal(res.statusCode, 200);
+        assert.deepEqual(calls.map(([type]) => type), [
+            'workspace-save',
+            'task-unassign',
+            'membership-delete',
+        ]);
+        assert.deepEqual(calls[1][1], { workspace: workspaceId, assignee: userId });
+        assert.deepEqual(calls[1][2], { $unset: { assignee: 1 } });
+        assert.ok(calls.every((call) => call.at(-1) === session));
+    } finally {
+        restoreSession();
+        restoreMembershipFind();
+        restoreWorkspaceFind();
+        restoreTaskUpdate();
+    }
+});
+
 test('task listing always scopes its query to the workspace and requested filters', async () => {
     let queryFilter;
     const tasks = [{ _id: taskId }];

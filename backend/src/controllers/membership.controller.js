@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import Membership from '../models/membership.model.js';
+import Task from '../models/task.model.js';
 import User from '../models/user.model.js';
 import Workspace from '../models/workspace.model.js';
 
@@ -206,6 +207,14 @@ export const removeWorkspaceMember = async (req, res) => {
 
             workspace.updatedAt = new Date();
             await workspace.save({ session });
+            await Task.updateMany(
+                {
+                    workspace: req.params.workspaceId,
+                    assignee: membership.user,
+                },
+                { $unset: { assignee: 1 } },
+                { session }
+            );
             removedMembership = membership._id;
             await membership.deleteOne({ session });
         });
