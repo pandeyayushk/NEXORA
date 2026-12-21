@@ -1,6 +1,8 @@
-import { CircleUserRound } from 'lucide-react'
-import { useLocation } from 'react-router-dom'
+import { CircleUserRound, LogOut, LoaderCircle } from 'lucide-react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
+import { useAuth } from '@/providers/useAuth'
+import { useState } from 'react'
 
 const pageContexts: Record<string, string> = {
   '/': 'Overview',
@@ -10,7 +12,26 @@ const pageContexts: Record<string, string> = {
 
 export function Topbar() {
   const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const { user, logout } = useAuth()
+  const [loggingOut, setLoggingOut] = useState(false)
   const currentPage = pageContexts[pathname] ?? 'Page not found'
+
+  const handleLogout = async () => {
+    setLoggingOut(true)
+    let requestFailed = false
+    try {
+      await logout()
+    } catch {
+      requestFailed = true
+    } finally {
+      navigate('/login', {
+        replace: true,
+        state: requestFailed ? { notice: 'The server could not confirm sign out. Your local session has been cleared.' } : null,
+      })
+      setLoggingOut(false)
+    }
+  }
 
   return (
     <header className="flex h-16 items-center justify-between gap-4 border-b border-border bg-surface px-5 sm:h-[4.5rem] sm:px-8 lg:px-12">
@@ -24,11 +45,16 @@ export function Topbar() {
         </ol>
       </nav>
 
-      <div className="flex shrink-0 items-center gap-3 sm:gap-5">
+      <div className="flex shrink-0 items-center gap-2 sm:gap-5">
         <ThemeToggle />
-        <span aria-label="Profile not connected" className="profile-placeholder">
+        <span aria-label={`Signed in as ${user?.name ?? user?.email ?? 'user'}`} className="profile-placeholder">
           <CircleUserRound aria-hidden="true" />
         </span>
+        <span className="hidden max-w-36 truncate text-sm text-muted-foreground md:inline">{user?.name}</span>
+        <button aria-label="Sign out" className="logout-button" disabled={loggingOut} onClick={() => void handleLogout()} type="button">
+          {loggingOut ? <LoaderCircle aria-hidden="true" className="size-4 animate-spin" /> : <LogOut aria-hidden="true" className="size-4" />}
+          <span className="hidden sm:inline">{loggingOut ? 'Signing out' : 'Sign out'}</span>
+        </button>
       </div>
     </header>
   )

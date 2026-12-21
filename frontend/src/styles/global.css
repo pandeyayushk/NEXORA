@@ -229,6 +229,147 @@ select:focus-visible {
   height: 1.125rem;
 }
 
+.logout-button {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  background: var(--surface);
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.logout-button:hover:not(:disabled) {
+  background: var(--surface-elevated);
+  color: var(--foreground);
+}
+
+.logout-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.auth-page {
+  display: flex;
+  flex-direction: column;
+}
+
+.auth-page .theme-control-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.auth-input {
+  outline: none;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.auth-input::placeholder {
+  color: var(--muted-foreground);
+}
+
+.auth-input:focus-visible {
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 18%, transparent);
+}
+
+.relative:has(> .password-visibility) .auth-input {
+  padding-right: 3rem;
+}
+
+.password-visibility {
+  position: absolute;
+  top: 50%;
+  right: 0.5rem;
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  transform: translateY(-50%);
+  place-items: center;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+
+.password-visibility:hover {
+  background: var(--surface-elevated);
+  color: var(--foreground);
+}
+
+.password-visibility svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.auth-submit {
+  display: inline-flex;
+  width: 100%;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid var(--primary);
+  border-radius: 0.625rem;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 140ms ease;
+}
+
+.auth-submit:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.auth-submit:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+
+.auth-error {
+  border: 1px solid color-mix(in srgb, var(--destructive) 35%, var(--border));
+  border-radius: 0.625rem;
+  background: color-mix(in srgb, var(--destructive) 8%, var(--surface));
+  padding: 0.75rem 0.875rem;
+  color: var(--destructive);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.auth-notice {
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  background: var(--surface-elevated);
+  padding: 0.75rem 0.875rem;
+  color: var(--foreground);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.auth-text-link {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.auth-text-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .theme-control {
   display: inline-flex;
   align-items: center;
