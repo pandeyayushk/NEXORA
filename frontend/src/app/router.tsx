@@ -4,15 +4,28 @@ import { NotFoundPage } from '@/components/shared/NotFoundPage'
 import { OverviewPage } from '@/features/overview/OverviewPage'
 import { SettingsPage } from '@/features/settings/SettingsPage'
 import { MyTasksPage } from '@/features/tasks/MyTasksPage'
+import { LoginPage } from '@/features/auth/pages/LoginPage'
+import { RegisterPage } from '@/features/auth/pages/RegisterPage'
+import { PublicOnlyRoute, RequireAuth } from '@/features/auth/components/AuthRouteGuards'
 
 export const router = createBrowserRouter([
   {
-    element: <AppLayout />,
+    element: <PublicOnlyRoute />,
     children: [
+      { path: '/login', element: <LoginPage /> },
+      { path: '/register', element: <RegisterPage /> },
+    ],
+  },
+  {
+    element: <RequireAuth />,
+    children: [{
+      element: <AppLayout />,
+      children: [
       { path: '/', element: <OverviewPage /> },
       { path: '/tasks', element: <MyTasksPage /> },
       { path: '/settings', element: <SettingsPage /> },
       { path: '*', element: <NotFoundPage /> },
-    ],
+      ],
+    }],
   },
 ])
