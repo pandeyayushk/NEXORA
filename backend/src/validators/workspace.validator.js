@@ -46,3 +46,28 @@ export const updateWorkspaceValidation = [
     onlyAllowedBodyFields(['name', 'description']),
 ];
 
+export const workspaceMemberIdValidation = [
+    ...workspaceIdValidation,
+    param('memberId')
+        .isMongoId()
+        .withMessage('Please provide a valid member ID'),
+];
+
+export const addWorkspaceMemberValidation = [
+    ...workspaceIdValidation,
+    body('email')
+        .trim()
+        .isEmail()
+        .withMessage('Please provide a valid email')
+        .normalizeEmail(),
+    onlyAllowedBodyFields(['email']),
+];
+
+export const updateWorkspaceMemberValidation = [
+    ...workspaceMemberIdValidation,
+    body('role')
+        .isIn(['OWNER', 'MEMBER'])
+        .withMessage('Role must be OWNER or MEMBER'),
+    onlyAllowedBodyFields(['role']),
+];
+
