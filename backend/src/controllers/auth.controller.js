@@ -2,8 +2,7 @@
 import User from '../models/user.model.js';
 import { comparePassword, hashPassword } from '../utils/password.js';
 import {generateToken} from '../utils/token.js';
-
-const AUTH_COOKIE_MAX_AGE_MS = 15 * 60 * 1000;
+import { env } from '../config/env.js';
 
 export const register = async (req, res) => {
     try {
@@ -35,9 +34,9 @@ export const register = async (req, res) => {
         // Set authentication cookie
         res.cookie('token', token, {
             httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax',
-            maxAge: AUTH_COOKIE_MAX_AGE_MS,
+            secure: env.NODE_ENV === 'production',
+            sameSite: env.COOKIE_SAME_SITE.toLowerCase(),
+            maxAge: env.JWT_ACCESS_COOKIE_MAX_AGE_MS,
         });
 
         return res.status(201).json({
@@ -99,9 +98,9 @@ export const login = async (req, res) => {
         // Set authentication cookie
         res.cookie('token', token, {
             httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax',
-            maxAge: AUTH_COOKIE_MAX_AGE_MS,
+            secure: env.NODE_ENV === 'production',
+            sameSite: env.COOKIE_SAME_SITE.toLowerCase(),
+            maxAge: env.JWT_ACCESS_COOKIE_MAX_AGE_MS,
         });
 
         return res.status(200).json({
@@ -149,8 +148,8 @@ export const getMe = async (req, res) => {
 export const logout = (req, res) => {
     res.clearCookie('token', {
         httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
+        secure: env.NODE_ENV === 'production',
+        sameSite: env.COOKIE_SAME_SITE.toLowerCase(),
     });
 
     return res.status(200).json({

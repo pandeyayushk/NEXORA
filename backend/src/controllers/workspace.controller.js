@@ -5,35 +5,22 @@ import Membership from '../models/membership.model.js';
 import Task from '../models/task.model.js';
 
 export const createWorkspace = async (req, res) => {
-    const session = await mongoose.startSession();
+    let session;
 
     try {
         const { name, description } = req.body;
-
-        session.startTransaction();
-
-        // Create workspace
-        const [workspace] = await Workspace.create(
-            [{
-                name,
-                description,
-                owner: req.user.id,
-            }],
-            { session }
-        );
-
-        // Create OWNER membership
-        await Membership.create(
-            [{
-                user: req.user.id,
-                workspace: workspace._id,
-                role: 'OWNER',
-            }],
-            { session }
-        );
-
-        // Commit transaction
-        await session.commitTransaction();
+        session = await mongoose.startSession();
+        let workspace;
+        await session.withTransaction(async () => {
+            [workspace] = await Workspace.create(
+                [{ name, description, owner: req.user.id }],
+                { session }
+            );
+            await Membership.create(
+                [{ user: req.user.id, workspace: workspace._id, role: 'OWNER' }],
+                { session }
+            );
+        });
 
         return res.status(201).json({
             success: true,
@@ -42,8 +29,6 @@ export const createWorkspace = async (req, res) => {
         });
 
     } catch (error) {
-        await session.abortTransaction();
-
         console.error('Workspace creation error:', error);
 
         return res.status(500).json({
@@ -52,7 +37,7 @@ export const createWorkspace = async (req, res) => {
         });
 
     } finally {
-        await session.endSession();
+        if (session) await session.endSession();
     }
 };
 export const getWorkspaces = async (req, res) => {
