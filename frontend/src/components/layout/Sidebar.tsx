@@ -1,11 +1,10 @@
 import {
-  ChevronDown,
   LayoutDashboard,
   ListTodo,
-  PanelsTopLeft,
   Settings2,
 } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
+import { WorkspaceSwitcher } from '@/features/workspaces/components/WorkspaceSwitcher'
 
 const navigationLinkClass = ({ isActive }: { isActive: boolean }) =>
   `sidebar-nav-link${isActive ? ' is-active' : ''}`
@@ -20,29 +19,7 @@ export function Sidebar() {
         </NavLink>
       </div>
 
-      <div className="mx-4 mt-5 rounded-xl border border-border bg-surface p-3.5">
-        <p className="mb-2 px-1 text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-          Workspace
-        </p>
-        <div
-          aria-label="Workspace switcher: no workspace selected"
-          className="flex min-h-12 items-center gap-3 rounded-lg bg-surface-elevated px-3"
-          role="group"
-        >
-          <span className="grid size-8 shrink-0 place-items-center rounded-md bg-surface text-primary">
-            <PanelsTopLeft aria-hidden="true" className="size-4" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-xs font-medium text-foreground">
-              No workspace selected
-            </span>
-            <span className="mt-0.5 block text-[0.68rem] text-muted-foreground">
-              Connect a workspace to begin
-            </span>
-          </span>
-          <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-        </div>
-      </div>
+      <WorkspaceSwitcher />
 
       <nav aria-label="Primary navigation" className="mt-8 px-4">
         <p className="mb-2 px-3 text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
