@@ -177,6 +177,41 @@ select:focus-visible {
   letter-spacing: -0.04em;
 }
 
+.welcome-mark {
+  position: relative;
+  display: grid;
+  width: min(100%, 17rem);
+  aspect-ratio: 1;
+  place-items: center;
+  justify-self: center;
+}
+
+.welcome-mark-orbit {
+  position: absolute;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+}
+
+.welcome-mark-orbit-outer {
+  inset: 7%;
+}
+
+.welcome-mark-orbit-inner {
+  inset: 21%;
+  border-color: color-mix(in srgb, var(--primary) 26%, var(--border));
+}
+
+.welcome-mark-core {
+  display: grid;
+  width: 5.5rem;
+  height: 5.5rem;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 1.5rem;
+  background: var(--surface-elevated);
+  color: var(--primary);
+}
+
 .profile-placeholder {
   display: grid;
   width: 2.25rem;
