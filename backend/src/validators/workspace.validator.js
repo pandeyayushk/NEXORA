@@ -1,4 +1,22 @@
 import { body, param } from 'express-validator';
+import { onlyAllowedBodyFields } from './common.validator.js';
+
+export const createWorkspaceValidation = [
+    body('name')
+        .isString()
+        .withMessage('Workspace name must be a string')
+        .bail()
+        .trim()
+        .notEmpty()
+        .withMessage('Workspace name is required'),
+    body('description')
+        .optional()
+        .isString()
+        .withMessage('Workspace description must be a string')
+        .bail()
+        .trim(),
+    onlyAllowedBodyFields(['name', 'description']),
+];
 
 export const workspaceIdValidation = [
     param('workspaceId')
@@ -25,21 +43,6 @@ export const updateWorkspaceValidation = [
         .bail()
         .trim(),
 
-    body().custom((value) => {
-        if (!value || typeof value !== 'object' || Array.isArray(value)) {
-            throw new Error('Request body must be an object');
-        }
-
-        const fields = Object.keys(value);
-        if (fields.length === 0) {
-            throw new Error('Provide a workspace name or description to update');
-        }
-
-        if (fields.some((field) => !['name', 'description'].includes(field))) {
-            throw new Error('Only workspace name and description can be updated');
-        }
-
-        return true;
-    }),
+    onlyAllowedBodyFields(['name', 'description']),
 ];
 

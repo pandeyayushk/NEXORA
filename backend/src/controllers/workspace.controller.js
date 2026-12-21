@@ -2,6 +2,7 @@
 import mongoose from 'mongoose';
 import Workspace from '../models/workspace.model.js';
 import Membership from '../models/membership.model.js';
+import Task from '../models/task.model.js';
 
 export const createWorkspace = async (req, res) => {
     const session = await mongoose.startSession();
@@ -120,37 +121,26 @@ export const getWorkspaceById = async (req, res) => {
 
 export const updateWorkspace = async (req, res) => {
     try {
-        const membership = await Membership.findOne({
-            user: req.user.id,
-            workspace: req.params.workspaceId,
-        }).populate('workspace');
-
-        if (!membership || !membership.workspace) {
+        const workspace = await Workspace.findById(req.params.workspaceId);
+        if (!workspace) {
             return res.status(404).json({
                 success: false,
                 message: 'Workspace not found',
             });
         }
 
-        if (membership.role !== 'OWNER') {
-            return res.status(403).json({
-                success: false,
-                message: 'Only workspace owners can update the workspace',
-            });
-        }
-
         const { name, description } = req.body;
-        if (name !== undefined) membership.workspace.name = name;
-        if (description !== undefined) membership.workspace.description = description;
+        if (name !== undefined) workspace.name = name;
+        if (description !== undefined) workspace.description = description;
 
-        await membership.workspace.save();
+        await workspace.save();
 
         return res.status(200).json({
             success: true,
             message: 'Workspace updated successfully',
             workspace: {
-                ...membership.workspace.toObject(),
-                role: membership.role,
+                ...workspace.toObject(),
+                role: req.workspaceMembership.role,
             },
         });
     } catch (error) {
@@ -160,5 +150,51 @@ export const updateWorkspace = async (req, res) => {
             success: false,
             message: 'Failed to update workspace',
         });
+    }
+};
+
+export const deleteWorkspace = async (req, res) => {
+    let session;
+
+    try {
+        session = await mongoose.startSession();
+        await session.withTransaction(async () => {
+            const deletion = await Workspace.deleteOne(
+                { _id: req.params.workspaceId },
+                { session }
+            );
+
+            if (deletion.deletedCount === 0) {
+                const error = new Error('Workspace not found');
+                error.status = 404;
+                throw error;
+            }
+
+            await Membership.deleteMany(
+                { workspace: req.params.workspaceId },
+                { session }
+            );
+            await Task.deleteMany(
+                { workspace: req.params.workspaceId },
+                { session }
+            );
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: 'Workspace deleted successfully',
+        });
+    } catch (error) {
+        if (error.status === 404) {
+            return res.status(404).json({ success: false, message: error.message });
+        }
+
+        console.error('Delete workspace error:', error);
+        return res.status(500).json({
+            success: false,
+            message: 'Failed to delete workspace',
+        });
+    } finally {
+        if (session) await session.endSession();
     }
 };

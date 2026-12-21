@@ -5,17 +5,22 @@ import {
     getWorkspaces,
     getWorkspaceById,
     updateWorkspace,
+    deleteWorkspace,
 } from '../controllers/workspace.controller.js';
 import authMiddleware from '../middleware/auth.middleware.js';
 import validate from '../middleware/validation.middleware.js';
 import {
+    requireWorkspaceOwner,
+} from '../middleware/workspaceAccess.middleware.js';
+import {
+    createWorkspaceValidation,
     updateWorkspaceValidation,
     workspaceIdValidation,
 } from '../validators/workspace.validator.js';
 
 const router = express.Router();
 
-router.post('/', authMiddleware, createWorkspace);
+router.post('/', authMiddleware, createWorkspaceValidation, validate, createWorkspace);
 router.get('/', authMiddleware, getWorkspaces);
 router.get(
     '/:workspaceId',
@@ -29,6 +34,15 @@ router.patch(
     authMiddleware,
     updateWorkspaceValidation,
     validate,
+    requireWorkspaceOwner,
     updateWorkspace
+);
+router.delete(
+    '/:workspaceId',
+    authMiddleware,
+    workspaceIdValidation,
+    validate,
+    requireWorkspaceOwner,
+    deleteWorkspace
 );
 export default router;
