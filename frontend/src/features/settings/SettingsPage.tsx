@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { LaptopMinimal, LoaderCircle, Moon, RotateCw, Sun, Trash2 } from 'lucide-react'
 import { useForm } from 'react-hook-form'
+import { Link } from 'react-router-dom'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { DeleteWorkspaceDialog } from '@/features/workspaces/components/DeleteWorkspaceDialog'
@@ -54,12 +55,17 @@ export function SettingsPage() {
       </section>
 
       <section aria-labelledby="workspace-settings-heading" className="max-w-3xl rounded-2xl border border-border bg-surface p-6 sm:p-8">
-        <div className="border-b border-border pb-5">
-          <p className="eyebrow">SELECTED WORKSPACE</p>
-          <h2 className="text-lg font-semibold tracking-[-0.025em] text-foreground" id="workspace-settings-heading">Workspace information</h2>
-          <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
-            {selectedWorkspace ? 'Details shared with people who belong to this workspace.' : 'Choose a workspace to view its information and permissions.'}
-          </p>
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-5">
+          <div>
+            <p className="eyebrow">SELECTED WORKSPACE</p>
+            <h2 className="text-lg font-semibold tracking-[-0.025em] text-foreground" id="workspace-settings-heading">Workspace information</h2>
+            <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
+              {selectedWorkspace ? 'Details shared with people who belong to this workspace.' : 'Choose a workspace to view its information and permissions.'}
+            </p>
+          </div>
+          {selectedWorkspace && (
+            <Link className="workspace-secondary-action" to="/members">Manage members</Link>
+          )}
         </div>
 
         {loading && (

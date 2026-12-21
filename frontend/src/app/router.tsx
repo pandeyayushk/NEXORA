@@ -7,6 +7,7 @@ import { MyTasksPage } from '@/features/tasks/MyTasksPage'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { RegisterPage } from '@/features/auth/pages/RegisterPage'
 import { PublicOnlyRoute, RequireAuth } from '@/features/auth/components/AuthRouteGuards'
+import { MembersPage } from '@/features/members/pages/MembersPage'
 
 export const router = createBrowserRouter([
   {
@@ -24,6 +25,7 @@ export const router = createBrowserRouter([
       { path: '/', element: <OverviewPage /> },
       { path: '/tasks', element: <MyTasksPage /> },
       { path: '/settings', element: <SettingsPage /> },
+      { path: '/members', element: <MembersPage /> },
       { path: '*', element: <NotFoundPage /> },
       ],
     }],

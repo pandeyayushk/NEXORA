@@ -8,6 +8,7 @@ const pageContexts: Record<string, string> = {
   '/': 'Overview',
   '/tasks': 'My Tasks',
   '/settings': 'Settings',
+  '/members': 'Members',
 }
 
 export function Topbar() {

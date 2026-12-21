@@ -1,6 +1,7 @@
 import {
   LayoutDashboard,
   ListTodo,
+  UsersRound,
   Settings2,
 } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
@@ -36,6 +37,12 @@ export function Sidebar() {
             <NavLink className={navigationLinkClass} to="/tasks">
               <ListTodo aria-hidden="true" className="size-[1.125rem]" />
               <span>My Tasks</span>
+            </NavLink>
+          </li>
+          <li>
+            <NavLink className={navigationLinkClass} to="/members">
+              <UsersRound aria-hidden="true" className="size-[1.125rem]" />
+              <span>Members</span>
             </NavLink>
           </li>
         </ul>
