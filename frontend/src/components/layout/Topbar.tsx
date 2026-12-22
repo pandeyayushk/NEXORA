@@ -7,6 +7,7 @@ import { useState } from 'react'
 const pageContexts: Record<string, string> = {
   '/': 'Overview',
   '/tasks': 'My Tasks',
+  '/workspace-tasks': 'Workspace tasks',
   '/settings': 'Settings',
   '/members': 'Members',
 }

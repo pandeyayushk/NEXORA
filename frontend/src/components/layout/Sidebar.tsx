@@ -1,5 +1,6 @@
 import {
   LayoutDashboard,
+  ClipboardList,
   ListTodo,
   UsersRound,
   Settings2,
@@ -31,6 +32,12 @@ export function Sidebar() {
             <NavLink className={navigationLinkClass} end to="/">
               <LayoutDashboard aria-hidden="true" className="size-[1.125rem]" />
               <span>Overview</span>
+            </NavLink>
+          </li>
+          <li>
+            <NavLink className={navigationLinkClass} to="/workspace-tasks">
+              <ClipboardList aria-hidden="true" className="size-[1.125rem]" />
+              <span>Workspace tasks</span>
             </NavLink>
           </li>
           <li>

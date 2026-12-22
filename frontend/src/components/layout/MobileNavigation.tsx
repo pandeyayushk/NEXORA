@@ -1,4 +1,4 @@
-import { LayoutDashboard, ListTodo, Settings2, UsersRound } from 'lucide-react'
+import { ClipboardList, LayoutDashboard, ListTodo, Settings2, UsersRound } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 
 const mobileLinkClass = ({ isActive }: { isActive: boolean }) =>
@@ -10,6 +10,10 @@ export function MobileNavigation() {
       <NavLink aria-label="Overview" className={mobileLinkClass} end to="/">
         <LayoutDashboard aria-hidden="true" className="size-5" />
         <span>Overview</span>
+      </NavLink>
+      <NavLink aria-label="Workspace tasks" className={mobileLinkClass} to="/workspace-tasks">
+        <ClipboardList aria-hidden="true" className="size-5" />
+        <span>Board</span>
       </NavLink>
       <NavLink aria-label="My Tasks" className={mobileLinkClass} to="/tasks">
         <ListTodo aria-hidden="true" className="size-5" />
