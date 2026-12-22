@@ -136,7 +136,7 @@ export const getMyTasks = async (req, res) => {
             },
             {
                 $set: {
-                    workspace: { $arrayElemAt: ['$workspaceInfo', 0] },
+                    workspace: '$workspaceInfo',
                     assignee: { $ifNull: [{ $arrayElemAt: ['$assigneeInfo', 0] }, null] },
                     createdBy: { $arrayElemAt: ['$creatorInfo', 0] },
                     dueDateMissing: {
@@ -241,7 +241,7 @@ export const updateTask = async (req, res) => {
                 status: task.status,
             },
             { $set: updates },
-            { new: true, runValidators: true }
+            { returnDocument: 'after', runValidators: true }
         );
 
         if (!updatedTask) {
