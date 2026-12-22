@@ -21,21 +21,30 @@ type ApiResponse = {
 }
 
 const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000').replace(/\/$/, '')
+const requestTimeoutMs = 15_000
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), requestTimeoutMs)
 
   try {
     response = await fetch(`${apiBaseUrl}${path}`, {
       ...init,
+      signal: controller.signal,
       credentials: 'include',
       headers: {
         ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
         ...init?.headers,
       },
     })
-  } catch {
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') {
+      throw new ApiError('The request took too long. Please try again.', 0)
+    }
     throw new ApiError('Cannot reach NEXORA. Check your connection and try again.', 0)
+  } finally {
+    clearTimeout(timeout)
   }
 
   let payload: unknown
