@@ -1,21 +1,27 @@
 import { createBrowserRouter } from 'react-router-dom'
+import { lazy, Suspense } from 'react'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { NotFoundPage } from '@/components/shared/NotFoundPage'
-import { OverviewPage } from '@/features/overview/OverviewPage'
-import { SettingsPage } from '@/features/settings/SettingsPage'
-import { MyTasksPage } from '@/features/tasks/MyTasksPage'
-import { LoginPage } from '@/features/auth/pages/LoginPage'
-import { RegisterPage } from '@/features/auth/pages/RegisterPage'
 import { PublicOnlyRoute, RequireAuth } from '@/features/auth/components/AuthRouteGuards'
-import { MembersPage } from '@/features/members/pages/MembersPage'
-import { WorkspaceTasksPage } from '@/features/tasks/pages/WorkspaceTasksPage'
+
+const OverviewPage = lazy(() => import('@/features/overview/OverviewPage').then((module) => ({ default: module.OverviewPage })))
+const SettingsPage = lazy(() => import('@/features/settings/SettingsPage').then((module) => ({ default: module.SettingsPage })))
+const MyTasksPage = lazy(() => import('@/features/tasks/MyTasksPage').then((module) => ({ default: module.MyTasksPage })))
+const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage').then((module) => ({ default: module.LoginPage })))
+const RegisterPage = lazy(() => import('@/features/auth/pages/RegisterPage').then((module) => ({ default: module.RegisterPage })))
+const MembersPage = lazy(() => import('@/features/members/pages/MembersPage').then((module) => ({ default: module.MembersPage })))
+const WorkspaceTasksPage = lazy(() => import('@/features/tasks/pages/WorkspaceTasksPage').then((module) => ({ default: module.WorkspaceTasksPage })))
+
+function page(element: React.ReactNode) {
+  return <Suspense fallback={<div className="grid min-h-48 place-items-center text-sm text-muted-foreground" role="status">Loading page…</div>}>{element}</Suspense>
+}
 
 export const router = createBrowserRouter([
   {
     element: <PublicOnlyRoute />,
     children: [
-      { path: '/login', element: <LoginPage /> },
-      { path: '/register', element: <RegisterPage /> },
+      { path: '/login', element: page(<LoginPage />) },
+      { path: '/register', element: page(<RegisterPage />) },
     ],
   },
   {
@@ -23,11 +29,11 @@ export const router = createBrowserRouter([
     children: [{
       element: <AppLayout />,
       children: [
-      { path: '/', element: <OverviewPage /> },
-      { path: '/tasks', element: <MyTasksPage /> },
-      { path: '/workspace-tasks', element: <WorkspaceTasksPage /> },
-      { path: '/settings', element: <SettingsPage /> },
-      { path: '/members', element: <MembersPage /> },
+      { path: '/', element: page(<OverviewPage />) },
+      { path: '/tasks', element: page(<MyTasksPage />) },
+      { path: '/workspace-tasks', element: page(<WorkspaceTasksPage />) },
+      { path: '/settings', element: page(<SettingsPage />) },
+      { path: '/members', element: page(<MembersPage />) },
       { path: '*', element: <NotFoundPage /> },
       ],
     }],
