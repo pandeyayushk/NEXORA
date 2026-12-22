@@ -305,6 +305,101 @@ test('task listing always scopes its query to the workspace and requested filter
     }
 });
 
+test('my tasks aggregates only the authenticated assignee and current workspace memberships', async () => {
+    let pipeline;
+    const workspaceObjectId = new mongoose.Types.ObjectId(workspaceId);
+    const secondWorkspaceId = new mongoose.Types.ObjectId(otherWorkspaceId);
+    const tasks = [
+        { _id: new mongoose.Types.ObjectId(taskId), workspace: { _id: workspaceObjectId, name: 'Design' } },
+        { _id: new mongoose.Types.ObjectId('507f1f77bcf86cd799439015'), workspace: { _id: secondWorkspaceId, name: 'Launch' } },
+    ];
+    const restore = restoreMethod(Task, 'aggregate', async (queryPipeline) => {
+        pipeline = queryPipeline;
+        return tasks;
+    });
+
+    try {
+        const res = response();
+        await taskController.getMyTasks({
+            user: { id: userId },
+            query: { status: 'TODO', priority: 'HIGH' },
+        }, res);
+
+        assert.equal(res.statusCode, 200);
+        assert.equal(res.body.success, true);
+        assert.equal(res.body.count, 2);
+        assert.deepEqual(res.body.tasks.map((task) => task.workspace.name), ['Design', 'Launch']);
+        assert.equal(pipeline[0].$match.assignee.toString(), userId);
+        assert.deepEqual(pipeline[0].$match, {
+            assignee: new mongoose.Types.ObjectId(userId),
+            status: 'TODO',
+            priority: 'HIGH',
+        });
+
+        const membershipLookupIndex = pipeline.findIndex((stage) => stage.$lookup?.as === 'currentMembership');
+        const membershipLookup = pipeline[membershipLookupIndex].$lookup;
+        const membershipExpression = membershipLookup.pipeline[0].$match.$expr.$and;
+        assert.equal(membershipLookup.from, Membership.collection.name);
+        assert.equal(membershipLookup.let.taskWorkspace, '$workspace');
+        assert.equal(membershipExpression[1].$eq[1].toString(), userId);
+        assert.deepEqual(pipeline[membershipLookupIndex + 1], {
+            $match: { 'currentMembership.0': { $exists: true } },
+        });
+        assert.deepEqual(pipeline.find((stage) => stage.$sort)?.$sort, {
+            dueDateMissing: 1,
+            dueDate: 1,
+            createdAt: -1,
+        });
+    } finally {
+        restore();
+    }
+});
+
+test('my tasks can be filtered by workspace and return a valid empty result', async () => {
+    let queryFilter;
+    const restore = restoreMethod(Task, 'aggregate', async (pipeline) => {
+        queryFilter = pipeline[0].$match;
+        return [];
+    });
+
+    try {
+        const res = response();
+        await taskController.getMyTasks({
+            user: { id: userId },
+            query: { workspaceId },
+        }, res);
+        assert.equal(res.statusCode, 200);
+        assert.deepEqual(queryFilter, {
+            assignee: new mongoose.Types.ObjectId(userId),
+            workspace: new mongoose.Types.ObjectId(workspaceId),
+        });
+        assert.deepEqual(res.body, { success: true, count: 0, tasks: [] });
+    } finally {
+        restore();
+    }
+});
+
+test('my tasks validator accepts supported filters and rejects invalid or user-controlled identity filters', async () => {
+    const validRequest = { query: { status: 'IN_REVIEW', priority: 'MEDIUM', workspaceId } };
+    assert.deepEqual(await validate(taskValidators.myTasksValidation, validRequest), []);
+
+    const badStatus = { query: { status: 'BLOCKED' } };
+    assert.ok((await validate(taskValidators.myTasksValidation, badStatus)).length > 0);
+
+    const badWorkspace = { query: { workspaceId: 'invalid' } };
+    assert.ok((await validate(taskValidators.myTasksValidation, badWorkspace)).length > 0);
+
+    const suppliedUser = { query: { userId: otherWorkspaceId } };
+    assert.ok((await validate(taskValidators.myTasksValidation, suppliedUser)).some(
+        (error) => error.msg.includes('Unsupported query fields')
+    ));
+});
+
+test('my tasks has an assignee-leading compound index for the global assigned-task query', () => {
+    const indexes = Task.schema.indexes().map(([fields]) => fields);
+    assert.ok(indexes.some((fields) => fields.assignee === 1 && fields.workspace === 1));
+});
+
 test('task creation rejects an assignee outside the workspace and ignores client ownership fields', async () => {
     let createCalled = false;
     const restoreExists = restoreMethod(Membership, 'exists', async () => false);
@@ -578,6 +673,10 @@ test('Express app starts, serves its health route, and protects workspace listin
         const workspaceResponse = await fetch(`${baseUrl}/api/workspaces`);
         assert.equal(workspaceResponse.status, 401);
         assert.equal((await workspaceResponse.json()).message, 'Authentication required');
+
+        const myTasksResponse = await fetch(`${baseUrl}/api/tasks/me`);
+        assert.equal(myTasksResponse.status, 401);
+        assert.equal((await myTasksResponse.json()).message, 'Authentication required');
 
         const browserResponse = await fetch(`${baseUrl}/api/workspaces`, {
             headers: { Origin: 'http://localhost:5173' },
