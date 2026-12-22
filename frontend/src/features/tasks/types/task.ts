@@ -24,6 +24,34 @@ export type Task = {
   updatedAt: string
 }
 
+export type TaskWorkspace = {
+  _id: string
+  name: string
+}
+
+export type MyTask = Omit<Task, 'workspace'> & {
+  workspace: TaskWorkspace
+}
+
+export type MyTasksResponse = {
+  success: true
+  count: number
+  tasks: MyTask[]
+}
+
+export type MyTasksFilters = {
+  status?: TaskStatus
+  priority?: TaskPriority
+  workspaceId?: string
+}
+
+export type EditableTask = Pick<
+  Task,
+  '_id' | 'title' | 'description' | 'status' | 'priority' | 'assignee' | 'createdBy' | 'dueDate'
+>
+
+export type DeletableTask = Pick<Task, '_id' | 'title'>
+
 export type TaskListResponse = {
   success: true
   count: number
