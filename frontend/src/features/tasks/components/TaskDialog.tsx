@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form'
 import { ApiError } from '@/lib/api-client'
 import type { WorkspaceMember } from '@/features/members/types/member'
 import { taskSchema, type TaskFormValues } from '@/features/tasks/schemas/task-schemas'
-import type { Task, TaskStatus } from '@/features/tasks/types/task'
+import type { EditableTask, TaskStatus } from '@/features/tasks/types/task'
 
 const labels: Record<TaskStatus, string> = {
   TODO: 'To Do',
@@ -23,7 +23,7 @@ const allowedNext: Record<TaskStatus, TaskStatus[]> = {
 
 type TaskDialogProps = {
   open: boolean
-  task: Task | null
+  task: EditableTask | null
   members: WorkspaceMember[]
   onClose: () => void
   onSave: (values: TaskFormValues) => Promise<void>

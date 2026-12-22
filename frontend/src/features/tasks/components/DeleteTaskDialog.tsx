@@ -1,10 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { LoaderCircle, X } from 'lucide-react'
 import { ApiError } from '@/lib/api-client'
-import type { Task } from '@/features/tasks/types/task'
+import type { DeletableTask } from '@/features/tasks/types/task'
 
 type DeleteTaskDialogProps = {
-  task: Task | null
+  task: DeletableTask | null
   onClose: () => void
   onDelete: (taskId: string) => Promise<void>
 }
