@@ -34,9 +34,11 @@ COOKIE_SAME_SITE=lax
 npm run dev
 npm start
 npm test
+npm run test:unit
+npm run test:integration
 ```
 
-The root health check is `GET /`. The built-in Node test suite uses mocked Mongoose model methods for database behavior and starts an ephemeral local HTTP server for Express checks. It does not require a test database.
+The root health check is `GET /`. Unit tests use mocked Mongoose model methods. Integration tests use the real Express application, HTTP requests, Mongoose, and a disposable single-node MongoDB replica set created by `mongodb-memory-server`; they never read the development database URI. The first integration run may download a MongoDB binary, so the test environment needs outbound access or a pre-cached binary. `npm test` runs both suites.
 
 ## Authentication
 
