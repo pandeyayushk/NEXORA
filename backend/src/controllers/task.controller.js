@@ -1,5 +1,8 @@
+import mongoose from 'mongoose';
 import Membership from '../models/membership.model.js';
 import Task from '../models/task.model.js';
+import User from '../models/user.model.js';
+import Workspace from '../models/workspace.model.js';
 import { isAllowedTaskStatusTransition } from '../utils/taskStatus.js';
 
 const populateTaskUsers = (query) =>
@@ -65,6 +68,107 @@ export const getWorkspaceTasks = async (req, res) => {
         });
     } catch (error) {
         console.error('Fetch tasks error:', error);
+        return res.status(500).json({ success: false, message: 'Failed to fetch tasks' });
+    }
+};
+
+export const getMyTasks = async (req, res) => {
+    try {
+        const userId = new mongoose.Types.ObjectId(req.user.id);
+        const filters = { assignee: userId };
+
+        if (req.query.status !== undefined) filters.status = req.query.status;
+        if (req.query.priority !== undefined) filters.priority = req.query.priority;
+        if (req.query.workspaceId !== undefined) {
+            filters.workspace = new mongoose.Types.ObjectId(req.query.workspaceId);
+        }
+
+        const tasks = await Task.aggregate([
+            { $match: filters },
+            {
+                $lookup: {
+                    from: Membership.collection.name,
+                    let: { taskWorkspace: '$workspace' },
+                    pipeline: [
+                        {
+                            $match: {
+                                $expr: {
+                                    $and: [
+                                        { $eq: ['$workspace', '$$taskWorkspace'] },
+                                        { $eq: ['$user', userId] },
+                                    ],
+                                },
+                            },
+                        },
+                        { $project: { _id: 1 } },
+                    ],
+                    as: 'currentMembership',
+                },
+            },
+            { $match: { 'currentMembership.0': { $exists: true } } },
+            {
+                $lookup: {
+                    from: Workspace.collection.name,
+                    localField: 'workspace',
+                    foreignField: '_id',
+                    pipeline: [{ $project: { name: 1 } }],
+                    as: 'workspaceInfo',
+                },
+            },
+            { $unwind: '$workspaceInfo' },
+            {
+                $lookup: {
+                    from: User.collection.name,
+                    localField: 'assignee',
+                    foreignField: '_id',
+                    pipeline: [{ $project: { name: 1, email: 1 } }],
+                    as: 'assigneeInfo',
+                },
+            },
+            {
+                $lookup: {
+                    from: User.collection.name,
+                    localField: 'createdBy',
+                    foreignField: '_id',
+                    pipeline: [{ $project: { name: 1, email: 1 } }],
+                    as: 'creatorInfo',
+                },
+            },
+            {
+                $set: {
+                    workspace: { $arrayElemAt: ['$workspaceInfo', 0] },
+                    assignee: { $ifNull: [{ $arrayElemAt: ['$assigneeInfo', 0] }, null] },
+                    createdBy: { $arrayElemAt: ['$creatorInfo', 0] },
+                    dueDateMissing: {
+                        $cond: [{ $eq: [{ $ifNull: ['$dueDate', null] }, null] }, 1, 0],
+                    },
+                },
+            },
+            { $sort: { dueDateMissing: 1, dueDate: 1, createdAt: -1 } },
+            {
+                $project: {
+                    _id: 1,
+                    title: 1,
+                    description: 1,
+                    status: 1,
+                    priority: 1,
+                    workspace: 1,
+                    assignee: 1,
+                    createdBy: 1,
+                    dueDate: 1,
+                    createdAt: 1,
+                    updatedAt: 1,
+                },
+            },
+        ]);
+
+        return res.status(200).json({
+            success: true,
+            count: tasks.length,
+            tasks,
+        });
+    } catch (error) {
+        console.error('Fetch my tasks error:', error);
         return res.status(500).json({ success: false, message: 'Failed to fetch tasks' });
     }
 };

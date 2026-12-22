@@ -59,6 +59,22 @@ export const listTasksValidation = [
     onlyAllowedQueryFields(['status', 'priority', 'assignee']),
 ];
 
+export const myTasksValidation = [
+    query('status')
+        .optional()
+        .isIn(['TODO', 'IN_PROGRESS', 'IN_REVIEW', 'COMPLETED'])
+        .withMessage('Status is invalid'),
+    query('priority')
+        .optional()
+        .isIn(['LOW', 'MEDIUM', 'HIGH'])
+        .withMessage('Priority is invalid'),
+    query('workspaceId')
+        .optional()
+        .isMongoId()
+        .withMessage('Workspace ID must be valid'),
+    onlyAllowedQueryFields(['status', 'priority', 'workspaceId']),
+];
+
 export const updateTaskValidation = [
     ...taskIdValidation,
     body('title')
