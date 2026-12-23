@@ -56,7 +56,17 @@ npm run lint
 npm run build
 ```
 
-Vitest, React Testing Library, User Event, and MSW cover user-visible behavior with mocked HTTP responses. They are not live backend integration tests. Browser-level Playwright coverage is not configured.
+Vitest, React Testing Library, User Event, and MSW cover user-visible behavior with mocked HTTP responses. They are not live backend integration tests.
+
+Browser tests use Playwright with a real Chromium browser and the real API. Install the browser once, then run:
+
+```sh
+cd frontend
+npx playwright install chromium
+npm run test:e2e
+```
+
+`playwright.config.ts` starts `backend/test/e2e/start-server.js`, which creates a fresh in-memory MongoDB replica set and starts the API with only that generated connection string. It then starts Vite with the test API URL. The launcher never reads `.env` database settings. The replica set is discarded when Playwright stops the API process. Keep the test ports `5101` and `5174` available. Vite's process lock identifies a project by its root and config path, so the E2E server uses a tiny separate config entry that reuses the existing Vite config; it can coexist with a normal dev server on port 5173 while `--strictPort` prevents fallback.
 
 ## Environment files
 
