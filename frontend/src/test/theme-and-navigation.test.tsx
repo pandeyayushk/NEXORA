@@ -97,30 +97,30 @@ describe('bright colorful theme palettes and top pill navigation', () => {
 })
 
 describe('public NEXORA landing page', () => {
-  it('shows the asymmetric landing page with interactive task transition demo and palette swatches', async () => {
+  it('shows clear product features and interactive task workflow preview for visitors', async () => {
     const user = userEvent.setup()
 
     renderAppAt('/')
     expect(
-      await screen.findByRole('heading', { name: /Keep every team’s tasks moving in order\./i }),
+      await screen.findByRole('heading', { name: /Keep every project, task, and teammate on the same page\./i }),
     ).toBeInTheDocument()
 
-    expect(screen.getByRole('link', { name: /Open a workspace/i })).toHaveAttribute('href', '/register')
+    expect(screen.getByRole('link', { name: /Create free workspace/i })).toHaveAttribute('href', '/register')
     expect(screen.getAllByRole('link', { name: 'Sign in' })[0]).toHaveAttribute('href', '/login')
 
-    expect(screen.getByText('STAGE 2/4')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Send to review' }))
-    expect(screen.getByText('STAGE 3/4')).toBeInTheDocument()
+    expect(screen.getByText('Step 2 of 4')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Send for review' }))
+    expect(screen.getByText('Step 3 of 4')).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Mark completed' }))
-    expect(screen.getByText('STAGE 4/4')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Reset demo task' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Mark as done' }))
+    expect(screen.getByText('Step 4 of 4')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Try workflow again' })).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Platform' }))
-    expect(screen.getByText(/Verify MongoDB replica-set session cleanup/i)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Marketing' }))
+    expect(screen.getByText(/Publish spring launch announcement & press kit/i)).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Ocean Breeze' }))
-    expect(document.documentElement.dataset.palette).toBe('ocean')
-    expect(window.localStorage.getItem('nexora-palette')).toBe('ocean')
+    const replayButton = screen.getByRole('button', { name: 'Replay screen boot animation' })
+    await user.click(replayButton)
+    expect(document.querySelector('.landing-boot-overlay')).toBeInTheDocument()
   })
 })
