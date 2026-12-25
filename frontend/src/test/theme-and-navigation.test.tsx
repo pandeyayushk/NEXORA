@@ -1,7 +1,9 @@
 import { http, HttpResponse } from 'msw'
-import { screen, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
+import { SiteIntroOverlay } from '@/components/shared/SiteIntroOverlay'
+import { PageLoader } from '@/components/shared/PageLoader'
 import { renderAppAt } from './render-app'
 import { server } from './server'
 
@@ -122,5 +124,19 @@ describe('public NEXORA landing page', () => {
     const replayButton = screen.getByRole('button', { name: 'Replay screen boot animation' })
     await user.click(replayButton)
     expect(document.querySelector('.landing-boot-overlay')).toBeInTheDocument()
+  })
+
+  it('plays the full-screen NEXORA intro overlay on initial site open / refresh', () => {
+    render(<SiteIntroOverlay />)
+    const overlay = screen.getByTestId('site-intro-overlay')
+    expect(overlay).toHaveClass('is-writing')
+    expect(overlay).toHaveTextContent('NEXORA')
+  })
+
+  it('renders the animated orbital PageLoader for route transitions', () => {
+    render(<PageLoader fullScreen label="Loading page…" />)
+    const loader = screen.getByRole('status')
+    expect(loader).toHaveClass('page-loader', 'is-fullscreen')
+    expect(loader).toHaveTextContent('Loading page…')
   })
 })

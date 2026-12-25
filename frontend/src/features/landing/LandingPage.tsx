@@ -126,21 +126,22 @@ export function LandingPage() {
       return
     }
 
+    const baseDelay = bootRun === 0 ? 1550 : 0
     const timers: number[] = []
     timers.push(window.setTimeout(() => {
       setBootPhase('typing')
       setTypedCount(1)
-    }, 320))
+    }, baseDelay + 320))
 
     for (let index = 2; index <= BOOT_WORD.length; index += 1) {
       timers.push(window.setTimeout(() => {
         setTypedCount(index)
-      }, 320 + (index - 1) * 125))
+      }, baseDelay + 320 + (index - 1) * 125))
     }
 
-    timers.push(window.setTimeout(() => setBootPhase('focus-o'), 1180))
-    timers.push(window.setTimeout(() => setBootPhase('portal'), 1680))
-    timers.push(window.setTimeout(() => setBootPhase('ready'), 2320))
+    timers.push(window.setTimeout(() => setBootPhase('focus-o'), baseDelay + 1180))
+    timers.push(window.setTimeout(() => setBootPhase('portal'), baseDelay + 1680))
+    timers.push(window.setTimeout(() => setBootPhase('ready'), baseDelay + 2320))
 
     return () => {
       for (const timer of timers) window.clearTimeout(timer)

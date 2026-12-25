@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router-dom'
 import { lazy, Suspense } from 'react'
 import { NotFoundPage } from '@/components/shared/NotFoundPage'
+import { PageLoader } from '@/components/shared/PageLoader'
 import { HomeOrAppLayout, PublicOnlyRoute } from '@/features/auth/components/AuthRouteGuards'
 
 const LandingPage = lazy(() => import('@/features/landing/LandingPage').then((module) => ({ default: module.LandingPage })))
@@ -12,20 +13,20 @@ const RegisterPage = lazy(() => import('@/features/auth/pages/RegisterPage').the
 const MembersPage = lazy(() => import('@/features/members/pages/MembersPage').then((module) => ({ default: module.MembersPage })))
 const WorkspaceTasksPage = lazy(() => import('@/features/tasks/pages/WorkspaceTasksPage').then((module) => ({ default: module.WorkspaceTasksPage })))
 
-function page(element: React.ReactNode) {
-  return <Suspense fallback={<div className="grid min-h-48 place-items-center text-sm text-muted-foreground" role="status">Loading page…</div>}>{element}</Suspense>
+function page(element: React.ReactNode, fullScreen = false) {
+  return <Suspense fallback={<PageLoader fullScreen={fullScreen} label="Loading page…" />}>{element}</Suspense>
 }
 
 export const router = createBrowserRouter([
   {
     element: <PublicOnlyRoute />,
     children: [
-      { path: '/login', element: page(<LoginPage />) },
-      { path: '/register', element: page(<RegisterPage />) },
+      { path: '/login', element: page(<LoginPage />, true) },
+      { path: '/register', element: page(<RegisterPage />, true) },
     ],
   },
   {
-    element: <HomeOrAppLayout landingElement={page(<LandingPage />)} />,
+    element: <HomeOrAppLayout landingElement={page(<LandingPage />, true)} />,
     children: [
       { path: '/', element: page(<OverviewPage />) },
       { path: '/tasks', element: page(<MyTasksPage />) },

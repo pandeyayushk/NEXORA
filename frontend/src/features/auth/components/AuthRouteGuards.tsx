@@ -1,16 +1,13 @@
 import type { ReactNode } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
-import { LoaderCircle } from 'lucide-react'
 import { AppLayout } from '@/components/layout/AppLayout'
+import { PageLoader } from '@/components/shared/PageLoader'
 import { useAuth } from '@/providers/useAuth'
 
 function AuthLoading() {
   return (
-    <main aria-live="polite" className="grid min-h-screen place-items-center bg-background px-5 text-foreground">
-      <div className="flex items-center gap-3 text-sm text-muted-foreground">
-        <LoaderCircle aria-hidden="true" className="size-5 animate-spin text-primary" />
-        Checking your session…
-      </div>
+    <main className="bg-background text-foreground">
+      <PageLoader fullScreen label="Checking your session…" />
     </main>
   )
 }
