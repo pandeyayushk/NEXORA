@@ -97,22 +97,27 @@ describe('bright colorful theme palettes and top pill navigation', () => {
 })
 
 describe('public NEXORA landing page', () => {
-  it('shows a minimal landing page for unauthenticated visitors with interactive views and palette dots', async () => {
+  it('shows the asymmetric landing page with interactive task transition demo and palette swatches', async () => {
     const user = userEvent.setup()
 
     renderAppAt('/')
     expect(
-      await screen.findByRole('heading', { name: /Shared work,\s*minus the noise\./i }),
+      await screen.findByRole('heading', { name: /Keep every team’s tasks moving in order\./i }),
     ).toBeInTheDocument()
 
-    expect(screen.getByRole('link', { name: /Start a workspace/i })).toHaveAttribute('href', '/register')
+    expect(screen.getByRole('link', { name: /Open a workspace/i })).toHaveAttribute('href', '/register')
     expect(screen.getAllByRole('link', { name: 'Sign in' })[0]).toHaveAttribute('href', '/login')
 
-    await user.click(screen.getByRole('tab', { name: 'My Tasks' }))
-    expect(screen.getByText('Review research notes')).toBeInTheDocument()
+    expect(screen.getByText('STAGE 2/4')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Send to review' }))
+    expect(screen.getByText('STAGE 3/4')).toBeInTheDocument()
 
-    await user.click(screen.getByRole('tab', { name: 'Members' }))
-    expect(screen.getByText('asha@studio.team')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Mark completed' }))
+    expect(screen.getByText('STAGE 4/4')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Reset demo task' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Platform' }))
+    expect(screen.getByText(/Verify MongoDB replica-set session cleanup/i)).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Ocean Breeze' }))
     expect(document.documentElement.dataset.palette).toBe('ocean')

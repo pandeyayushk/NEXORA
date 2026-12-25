@@ -1,29 +1,94 @@
 import { useState } from 'react'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, RotateCcw } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { THEME_PALETTES } from '@/app/theme'
 import { useTheme } from '@/app/useTheme'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 
-type ShowcaseView = 'board' | 'tasks' | 'members'
+type DemoStatus = 'TODO' | 'IN_PROGRESS' | 'IN_REVIEW' | 'COMPLETED'
+type DemoPriority = 'HIGH' | 'MEDIUM' | 'LOW'
 
-const views: { id: ShowcaseView; label: string }[] = [
-  { id: 'board', label: 'Board' },
-  { id: 'tasks', label: 'My Tasks' },
-  { id: 'members', label: 'Members' },
+const statusMeta: Record<DemoStatus, {
+  label: string
+  step: number
+  next: { label: string; to: DemoStatus }[]
+}> = {
+  TODO: {
+    label: 'To Do',
+    step: 1,
+    next: [{ label: 'Start work', to: 'IN_PROGRESS' }],
+  },
+  IN_PROGRESS: {
+    label: 'In Progress',
+    step: 2,
+    next: [{ label: 'Send to review', to: 'IN_REVIEW' }],
+  },
+  IN_REVIEW: {
+    label: 'In Review',
+    step: 3,
+    next: [
+      { label: 'Back to progress', to: 'IN_PROGRESS' },
+      { label: 'Mark completed', to: 'COMPLETED' },
+    ],
+  },
+  COMPLETED: {
+    label: 'Completed',
+    step: 4,
+    next: [],
+  },
+}
+
+const stageOrder: DemoStatus[] = ['TODO', 'IN_PROGRESS', 'IN_REVIEW', 'COMPLETED']
+
+const priorityOptions: { value: DemoPriority; label: string }[] = [
+  { value: 'HIGH', label: 'High' },
+  { value: 'MEDIUM', label: 'Medium' },
+  { value: 'LOW', label: 'Low' },
+]
+
+const architectureItems = [
+  {
+    index: '01',
+    title: 'Workspace isolation',
+    body: 'Each team keeps its own board, members, and settings. Switch workspaces from the top bar without losing context.',
+  },
+  {
+    index: '02',
+    title: 'Explicit task transitions',
+    body: 'Cards advance deliberately from To Do to In Progress, In Review, and Completed—no skipped review steps.',
+  },
+  {
+    index: '03',
+    title: 'Cross-workspace My Tasks',
+    body: 'Every task assigned to you lands in one personal queue, filterable by status, priority, and workspace.',
+  },
+  {
+    index: '04',
+    title: 'Owner & Member roles',
+    body: 'Owners control workspace details and membership while creators and owners retain task deletion authority.',
+  },
 ]
 
 export function LandingPage() {
   const { palette, setPalette } = useTheme()
-  const [activeView, setActiveView] = useState<ShowcaseView>('board')
+  const [status, setStatus] = useState<DemoStatus>('IN_PROGRESS')
+  const [priority, setPriority] = useState<DemoPriority>('HIGH')
+  const [workspace, setWorkspace] = useState<'Studio' | 'Platform'>('Studio')
+
+  const currentMeta = statusMeta[status]
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-5 sm:px-8 sm:py-6">
-        <Link aria-label="NEXORA home" className="brand-lockup shrink-0" to="/">
-          <span aria-hidden="true" className="brand-symbol">N</span>
-          <span className="hidden sm:inline">NEXORA</span>
-        </Link>
+    <div className="landing-canvas min-h-screen bg-background text-foreground">
+      <header className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 border-b border-border/70 px-5 py-4 sm:px-8 lg:px-12">
+        <div className="flex items-center gap-4">
+          <Link aria-label="NEXORA home" className="brand-lockup shrink-0" to="/">
+            <span aria-hidden="true" className="brand-symbol">N</span>
+            <span className="hidden sm:inline">NEXORA</span>
+          </Link>
+          <span className="hidden border-l border-border pl-4 font-mono text-[0.7rem] tracking-wider text-muted-foreground md:inline">
+            WORKSPACES & TASK FLOW
+          </span>
+        </div>
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <ThemeToggle />
@@ -31,222 +96,231 @@ export function LandingPage() {
             Sign in
           </Link>
           <Link className="landing-cta-pill" to="/register">
-            <span>Get started</span>
+            <span>Create account</span>
             <ArrowRight aria-hidden="true" className="size-3.5" />
           </Link>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl px-5 pb-20 pt-10 sm:px-8 sm:pt-16 lg:pt-20">
-        <section aria-labelledby="landing-hero-heading" className="mx-auto max-w-3xl text-center">
-          <h1
-            className="text-4xl font-semibold tracking-[-0.05em] text-foreground sm:text-6xl sm:leading-[1.03]"
-            id="landing-hero-heading"
-          >
-            Shared work,
-            <span className="block text-primary">minus the noise.</span>
-          </h1>
-          <p className="mx-auto mt-5 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
-            Focused workspaces, four-stage task boards, and a calm personal queue—styled in colors you actually enjoy working in.
-          </p>
+      <main className="mx-auto w-full max-w-7xl px-5 pb-20 pt-10 sm:px-8 sm:pt-14 lg:px-12 lg:pt-20">
+        <section aria-labelledby="landing-hero-heading" className="grid items-start gap-12 lg:grid-cols-12 lg:gap-10">
+          <div className="lg:col-span-7 lg:pr-6">
+            <p className="font-mono text-xs uppercase tracking-[0.14em] text-primary">
+              01 / Collaborative Workspace Platform
+            </p>
+            <h1
+              className="mt-4 text-[2.35rem] font-semibold leading-[1.02] tracking-[-0.045em] text-foreground sm:text-6xl lg:text-[4.15rem]"
+              id="landing-hero-heading"
+            >
+              Keep every team’s tasks moving in order.
+            </h1>
+            <p className="mt-6 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
+              Separate workspaces for each team, structured four-stage status transitions, and a unified My Tasks view—wrapped in bright themes built for long days.
+            </p>
 
-          <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
-            <Link className="workspace-primary-action justify-center rounded-full px-6" to="/register">
-              Start a workspace
-              <ArrowRight aria-hidden="true" className="size-4" />
+            <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+              <Link className="workspace-primary-action justify-center rounded-full px-6" to="/register">
+                Open a workspace
+                <ArrowRight aria-hidden="true" className="size-4" />
+              </Link>
+              <Link className="workspace-secondary-action justify-center rounded-full px-6" to="/login">
+                Sign in
+                <ArrowUpRight aria-hidden="true" className="size-4 text-muted-foreground" />
+              </Link>
+            </div>
+
+            <div className="mt-10 border-t border-border pt-6">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <p className="font-mono text-[0.68rem] uppercase tracking-[0.12em] text-muted-foreground">
+                    Live Theme Palette
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Click any swatch to re-skin the workspace right here.
+                  </p>
+                </div>
+                <div className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-2" role="group" aria-label="Theme color palette">
+                  {THEME_PALETTES.map((option) => {
+                    const selected = palette === option.id
+                    return (
+                      <button
+                        aria-label={option.name}
+                        aria-pressed={selected}
+                        className={`landing-swatch-dot${selected ? ' is-selected' : ''}`}
+                        key={option.id}
+                        onClick={() => setPalette(option.id)}
+                        style={{ backgroundColor: option.swatches[0] }}
+                        title={option.name}
+                        type="button"
+                      />
+                    )
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside aria-label="Interactive task state machine preview" className="lg:col-span-5">
+            <div className="landing-computer">
+              <div className="landing-monitor-bezel">
+                <div aria-hidden="true" className="landing-monitor-camera">
+                  <span className="landing-monitor-lens" />
+                </div>
+
+                <div className="landing-monitor-screen">
+                  <div aria-hidden="true" className="landing-monitor-chrome">
+                    <div className="flex items-center gap-1.5">
+                      <span className="size-2 rounded-full bg-border" />
+                      <span className="size-2 rounded-full bg-border" />
+                      <span className="size-2 rounded-full bg-border" />
+                    </div>
+                    <span className="landing-monitor-url">nexora.app / {workspace.toLowerCase()}</span>
+                    <span className="w-8" />
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3 sm:px-5">
+                    <div className="flex items-center gap-1.5" role="group" aria-label="Sample workspace">
+                      {(['Studio', 'Platform'] as const).map((name) => (
+                        <button
+                          aria-pressed={workspace === name}
+                          className={`landing-ws-chip${workspace === name ? ' is-active' : ''}`}
+                          key={name}
+                          onClick={() => setWorkspace(name)}
+                          type="button"
+                        >
+                          {name}
+                        </button>
+                      ))}
+                    </div>
+                    <span className="font-mono text-[0.7rem] text-muted-foreground">
+                      STAGE {currentMeta.step}/4
+                    </span>
+                  </div>
+
+                  <div className="p-4 sm:p-5">
+                    <div className="grid grid-cols-4 gap-1.5" aria-hidden="true">
+                      {stageOrder.map((stage) => {
+                        const active = statusMeta[stage].step <= currentMeta.step
+                        return (
+                          <span
+                            className={`h-1.5 rounded-full transition-colors ${active ? 'bg-primary' : 'bg-surface-elevated'}`}
+                            key={stage}
+                          />
+                        )
+                      })}
+                    </div>
+
+                    <div className="mt-4 flex items-center justify-between gap-2">
+                      <span className="my-task-status text-foreground">{currentMeta.label}</span>
+                      <div className="flex items-center gap-1" role="group" aria-label="Sample task priority">
+                        {priorityOptions.map((item) => (
+                          <button
+                            aria-pressed={priority === item.value}
+                            className={`landing-priority-chip${priority === item.value ? ' is-active' : ''}`}
+                            key={item.value}
+                            onClick={() => setPriority(item.value)}
+                            type="button"
+                          >
+                            {item.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <h2 className="mt-4 text-base font-semibold tracking-[-0.025em] text-foreground sm:text-lg">
+                      {workspace === 'Studio'
+                        ? 'Ship workspace invite permissions'
+                        : 'Verify MongoDB replica-set session cleanup'}
+                    </h2>
+                    <p className="mt-2 text-xs leading-5 text-muted-foreground sm:text-sm sm:leading-6">
+                      {status === 'COMPLETED'
+                        ? 'Task completed. Completed tasks stay locked to preserve workspace audit history.'
+                        : 'Try stepping this task forward—NEXORA enforces valid status transitions at the API boundary.'}
+                    </p>
+
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5 border-t border-border pt-3.5 text-xs text-muted-foreground">
+                      <div className="flex items-center gap-2">
+                        <span aria-hidden="true" className="task-avatar">AR</span>
+                        <span>Assigned to Asha Rao · {workspace}</span>
+                      </div>
+                      <span className={`task-priority priority-${priority.toLowerCase()}`}>
+                        {priorityOptions.find((item) => item.value === priority)?.label}
+                      </span>
+                    </div>
+
+                    <div className="mt-4 flex flex-wrap items-center gap-2">
+                      {currentMeta.next.length > 0 ? (
+                        currentMeta.next.map((action) => (
+                          <button
+                            className={action.to === 'COMPLETED' || currentMeta.next.length === 1 ? 'landing-action-primary' : 'landing-action-secondary'}
+                            key={action.to}
+                            onClick={() => setStatus(action.to)}
+                            type="button"
+                          >
+                            {action.to === 'COMPLETED' && <Check aria-hidden="true" className="size-3.5" />}
+                            <span>{action.label}</span>
+                            {action.to !== 'COMPLETED' && <ArrowRight aria-hidden="true" className="size-3.5" />}
+                          </button>
+                        ))
+                      ) : (
+                        <button
+                          className="landing-action-secondary"
+                          onClick={() => setStatus('TODO')}
+                          type="button"
+                        >
+                          <RotateCcw aria-hidden="true" className="size-3.5" />
+                          <span>Reset demo task</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div aria-hidden="true" className="landing-monitor-chin">
+                  <span className="landing-monitor-power" />
+                </div>
+              </div>
+
+              <div aria-hidden="true" className="landing-monitor-stand" />
+              <div aria-hidden="true" className="landing-monitor-base" />
+            </div>
+          </aside>
+        </section>
+
+        <section aria-label="How NEXORA is structured" className="mt-16 border-t border-border pt-10 sm:mt-24 sm:pt-12">
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-10">
+            {architectureItems.map((item) => (
+              <div className="border-l border-border pl-4" key={item.index}>
+                <span className="font-mono text-xs font-semibold text-primary">{item.index}</span>
+                <h2 className="mt-2 text-sm font-semibold text-foreground">{item.title}</h2>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.body}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section aria-label="Get started" className="mt-16 rounded-2xl border border-border bg-surface p-6 sm:mt-20 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-8">
+          <div>
+            <h2 className="text-xl font-semibold tracking-[-0.03em] text-foreground">
+              Start organizing your first workspace.
+            </h2>
+            <p className="mt-1.5 text-sm text-muted-foreground">
+              Create an account, invite teammates by email, and pick the palette you want to work in.
+            </p>
+          </div>
+          <div className="mt-5 flex shrink-0 flex-wrap gap-3 sm:mt-0">
+            <Link className="workspace-primary-action rounded-full px-5" to="/register">
+              Create account
             </Link>
-            <Link className="workspace-secondary-action justify-center rounded-full px-6" to="/login">
+            <Link className="workspace-secondary-action rounded-full px-5" to="/login">
               Sign in
             </Link>
           </div>
         </section>
-
-        <section aria-label="Interactive product preview" className="mt-12 sm:mt-16">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 px-1">
-            <div className="inline-flex rounded-full border border-border bg-surface p-1" role="tablist" aria-label="Preview workspace views">
-              {views.map((view) => {
-                const selected = activeView === view.id
-                return (
-                  <button
-                    aria-selected={selected}
-                    className={`landing-view-tab${selected ? ' is-selected' : ''}`}
-                    key={view.id}
-                    onClick={() => setActiveView(view.id)}
-                    role="tab"
-                    type="button"
-                  >
-                    {view.label}
-                  </button>
-                )
-              })}
-            </div>
-
-            <div className="flex items-center gap-2" role="group" aria-label="Theme color palette">
-              <span className="hidden text-xs font-medium text-muted-foreground sm:inline">Palette</span>
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-1.5">
-                {THEME_PALETTES.map((option) => {
-                  const selected = palette === option.id
-                  return (
-                    <button
-                      aria-label={option.name}
-                      aria-pressed={selected}
-                      className={`landing-swatch-dot${selected ? ' is-selected' : ''}`}
-                      key={option.id}
-                      onClick={() => setPalette(option.id)}
-                      style={{ backgroundColor: option.swatches[0] }}
-                      title={option.name}
-                      type="button"
-                    />
-                  )
-                })}
-              </div>
-            </div>
-          </div>
-
-          <div className="landing-frame">
-            <div className="flex items-center justify-between border-b border-border px-4 py-3 sm:px-6">
-              <div className="flex items-center gap-2.5">
-                <span className="size-2.5 rounded-full bg-primary" aria-hidden="true" />
-                <span className="text-xs font-semibold tracking-wide text-foreground">Studio</span>
-                <span className="text-xs text-muted-foreground">/</span>
-                <span className="text-xs text-muted-foreground">
-                  {activeView === 'board' ? 'Workspace tasks' : activeView === 'tasks' ? 'My Tasks' : 'Members'}
-                </span>
-              </div>
-              <span className="text-xs text-muted-foreground">
-                {activeView === 'board' ? '4 stages' : activeView === 'tasks' ? 'Assigned to you' : 'Owner & Member roles'}
-              </span>
-            </div>
-
-            {activeView === 'board' && (
-              <div className="grid gap-3 p-4 sm:grid-cols-3 sm:p-6">
-                <div className="landing-stage">
-                  <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
-                    <span>To Do</span>
-                    <span>2</span>
-                  </div>
-                  <div className="mt-3 space-y-2.5">
-                    <div className="landing-mini-card">
-                      <p className="text-sm font-medium text-foreground">Finalize Q1 roadmap</p>
-                      <div className="mt-2.5 flex items-center justify-between text-xs text-muted-foreground">
-                        <span className="task-priority priority-high">High</span>
-                        <span>Jan 12</span>
-                      </div>
-                    </div>
-                    <div className="landing-mini-card">
-                      <p className="text-sm font-medium text-foreground">Invite design leads</p>
-                      <div className="mt-2.5 flex items-center justify-between text-xs text-muted-foreground">
-                        <span className="task-priority priority-low">Low</span>
-                        <span>Jan 15</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="landing-stage">
-                  <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
-                    <span>In Progress</span>
-                    <span>1</span>
-                  </div>
-                  <div className="mt-3">
-                    <div className="landing-mini-card">
-                      <p className="text-sm font-medium text-foreground">Navigation pill polish</p>
-                      <div className="mt-2.5 flex items-center justify-between text-xs text-muted-foreground">
-                        <span className="task-priority priority-high">High</span>
-                        <span>Asha R.</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="landing-stage">
-                  <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
-                    <span>Completed</span>
-                    <span>1</span>
-                  </div>
-                  <div className="mt-3">
-                    <div className="landing-mini-card opacity-85">
-                      <p className="text-sm font-medium text-foreground">Create Studio workspace</p>
-                      <div className="mt-2.5 flex items-center justify-between text-xs text-muted-foreground">
-                        <span className="task-priority priority-low">Done</span>
-                        <span>Sam K.</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {activeView === 'tasks' && (
-              <div className="divide-y divide-border p-4 sm:px-6 sm:py-3">
-                {[
-                  { title: 'Navigation pill polish', workspace: 'Studio', status: 'In Progress', priority: 'High', tone: 'high' },
-                  { title: 'Finalize Q1 roadmap', workspace: 'Studio', status: 'To Do', priority: 'High', tone: 'high' },
-                  { title: 'Review research notes', workspace: 'Research', status: 'In Review', priority: 'Low', tone: 'low' },
-                ].map((item) => (
-                  <div className="flex flex-col justify-between gap-2 py-3.5 sm:flex-row sm:items-center" key={item.title}>
-                    <div>
-                      <p className="text-sm font-medium text-foreground">{item.title}</p>
-                      <p className="mt-0.5 text-xs text-muted-foreground">{item.workspace}</p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className={`task-priority priority-${item.tone}`}>{item.priority}</span>
-                      <span className="my-task-status">{item.status}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {activeView === 'members' && (
-              <div className="divide-y divide-border p-4 sm:px-6 sm:py-3">
-                {[
-                  { name: 'Asha Rao', email: 'asha@studio.team', role: 'Owner', initials: 'AR' },
-                  { name: 'Sam Kapoor', email: 'sam@studio.team', role: 'Member', initials: 'SK' },
-                  { name: 'Bea Lin', email: 'bea@studio.team', role: 'Member', initials: 'BL' },
-                ].map((person) => (
-                  <div className="flex items-center justify-between gap-3 py-3.5" key={person.email}>
-                    <div className="flex min-w-0 items-center gap-3">
-                      <span className="member-avatar size-9 text-xs">{person.initials}</span>
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-foreground">{person.name}</p>
-                        <p className="truncate text-xs text-muted-foreground">{person.email}</p>
-                      </div>
-                    </div>
-                    <span className="workspace-role-badge">{person.role}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </section>
-
-        <section aria-label="Core principles" className="mt-16 border-t border-border pt-10 sm:mt-20 sm:pt-12">
-          <div className="grid gap-8 sm:grid-cols-3 sm:gap-10">
-            <div>
-              <h2 className="text-sm font-semibold text-foreground">Workspaces that stay tidy</h2>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                Keep each team in its own space and switch contexts from the top bar in one click.
-              </p>
-            </div>
-            <div>
-              <h2 className="text-sm font-semibold text-foreground">Guardrails on every card</h2>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                Tasks move cleanly from To Do through Review to Done, so nothing skips a step.
-              </p>
-            </div>
-            <div>
-              <h2 className="text-sm font-semibold text-foreground">A space that fits your mood</h2>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                Six bright palettes in light or dark mode—easy on the eyes from morning standup to wrap-up.
-              </p>
-            </div>
-          </div>
-        </section>
       </main>
 
-      <footer className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-3 border-t border-border px-5 py-6 text-xs text-muted-foreground sm:flex-row sm:px-8">
-        <span>NEXORA · A calmer way to move work forward.</span>
+      <footer className="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-3 border-t border-border px-5 py-6 text-xs text-muted-foreground sm:flex-row sm:px-8 lg:px-12">
+        <span className="font-mono">NEXORA · Workspaces, Tasks & Team Flow</span>
         <div className="flex items-center gap-5">
           <Link className="hover:text-foreground" to="/login">Sign in</Link>
           <Link className="hover:text-foreground" to="/register">Create account</Link>
