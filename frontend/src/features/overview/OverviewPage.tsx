@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import { ClipboardList, FolderKanban, ListTodo, LoaderCircle, Plus, RotateCw, Settings2, UsersRound } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { AnimatedContent } from '@/components/reactbits/AnimatedContent'
 import { Magnet } from '@/components/reactbits/Magnet'
+import { ShinyText } from '@/components/reactbits/ShinyText'
 import { SpotlightCard } from '@/components/reactbits/SpotlightCard'
+import { StarBorder } from '@/components/reactbits/StarBorder'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { CreateWorkspaceDialog } from '@/features/workspaces/components/CreateWorkspaceDialog'
 import { useWorkspace } from '@/providers/useWorkspace'
@@ -27,39 +30,48 @@ export function OverviewPage() {
       )}
 
       {!loading && error && !loaded && (
-        <section className="workspace-empty-state" role="alert">
-          <span aria-hidden="true" className="workspace-empty-icon"><FolderKanban className="size-5" /></span>
-          <h2 className="mt-5 text-lg font-semibold text-foreground">Workspaces couldn’t load</h2>
-          <p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">{error}</p>
-          <button className="workspace-primary-action mt-6" onClick={() => void refreshWorkspaces()} type="button">
-            <RotateCw aria-hidden="true" className="size-4" />
-            Try again
-          </button>
-        </section>
+        <AnimatedContent distance={16}>
+          <SpotlightCard as="section" className="workspace-empty-state" role="alert">
+            <span aria-hidden="true" className="workspace-empty-icon"><FolderKanban className="size-5" /></span>
+            <h2 className="mt-5 text-lg font-semibold text-foreground">Workspaces couldn’t load</h2>
+            <p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">{error}</p>
+            <button className="workspace-primary-action mt-6" onClick={() => void refreshWorkspaces()} type="button">
+              <RotateCw aria-hidden="true" className="size-4" />
+              Try again
+            </button>
+          </SpotlightCard>
+        </AnimatedContent>
       )}
 
       {!loading && loaded && !selectedWorkspace && (
-        <section className="workspace-empty-state">
-          <span aria-hidden="true" className="workspace-empty-icon"><FolderKanban className="size-5" /></span>
-          <p className="eyebrow mt-5">A GOOD PLACE TO BEGIN</p>
-          <h2 className="text-2xl font-semibold tracking-[-0.04em] text-foreground sm:text-3xl">
-            Give shared work a home.
-          </h2>
-          <p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-muted-foreground sm:text-base">
-            Workspaces bring people and their shared projects together. Create one to give your team a clear place to organize its work.
-          </p>
-          <button className="workspace-primary-action mt-7" onClick={() => setCreateOpen(true)} type="button">
-            <Plus aria-hidden="true" className="size-4" />
-            Create workspace
-          </button>
-        </section>
+        <AnimatedContent distance={16}>
+          <SpotlightCard as="section" className="workspace-empty-state">
+            <span aria-hidden="true" className="workspace-empty-icon"><FolderKanban className="size-5" /></span>
+            <p className="eyebrow mt-5"><ShinyText text="A GOOD PLACE TO BEGIN" /></p>
+            <h2 className="text-2xl font-semibold tracking-[-0.04em] text-foreground sm:text-3xl">
+              Give shared work a home.
+            </h2>
+            <p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-muted-foreground sm:text-base">
+              Workspaces bring people and their shared projects together. Create one to give your team a clear place to organize its work.
+            </p>
+            <div className="mt-7">
+              <Magnet magnetStrength={6} padding={32}>
+                <StarBorder speed="4.5s">
+                  <button className="workspace-primary-action rounded-full" onClick={() => setCreateOpen(true)} type="button">
+                    <Plus aria-hidden="true" className="size-4" />
+                    Create workspace
+                  </button>
+                </StarBorder>
+              </Magnet>
+            </div>
+          </SpotlightCard>
+        </AnimatedContent>
       )}
 
       {!loading && selectedWorkspace && (
         <div className="space-y-6">
           {error && <p className="auth-notice" role="status">Workspace list refresh failed: {error}</p>}
-          <section aria-labelledby="selected-workspace-heading">
-            <SpotlightCard className="workspace-overview-panel">
+          <SpotlightCard aria-labelledby="selected-workspace-heading" as="section" className="workspace-overview-panel">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="eyebrow mb-0">CURRENT WORKSPACE</p>
               <span className="workspace-role-badge">{selectedWorkspace.role === 'OWNER' ? 'Owner' : 'Member'}</span>
@@ -96,14 +108,15 @@ export function OverviewPage() {
                 </Link>
               </div>
             </div>
+          </SpotlightCard>
+          <AnimatedContent delayMs={80} distance={16}>
+            <SpotlightCard as="section" className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
+              <h3 className="text-sm font-semibold text-foreground">A focused place for your team</h3>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                Workspace members share the same home for collaboration. Use the top pill bar to glide between your board, personal tasks, members, and bright theme settings.
+              </p>
             </SpotlightCard>
-          </section>
-          <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
-            <h3 className="text-sm font-semibold text-foreground">A focused place for your team</h3>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              Workspace members share the same home for collaboration. Use the top pill bar to glide between your board, personal tasks, members, and bright theme settings.
-            </p>
-          </section>
+          </AnimatedContent>
         </div>
       )}
 

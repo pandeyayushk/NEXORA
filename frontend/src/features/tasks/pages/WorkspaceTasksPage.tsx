@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { CalendarDays, Check, CircleAlert, ClipboardList, Plus, RefreshCw, UserRound } from 'lucide-react'
+import { AnimatedContent } from '@/components/reactbits/AnimatedContent'
 import { Magnet } from '@/components/reactbits/Magnet'
+import { SpotlightCard } from '@/components/reactbits/SpotlightCard'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { useAuth } from '@/providers/useAuth'
 import { useWorkspace } from '@/providers/useWorkspace'
@@ -34,7 +36,7 @@ function TaskCard({ task, canDelete, opening, onOpen, onDelete }: {
   onDelete: (task: Task) => void
 }) {
   return (
-    <article className="task-card">
+    <SpotlightCard as="article" className="task-card">
       <div className="flex items-start justify-between gap-3">
         <button className="min-w-0 text-left" onClick={() => onOpen(task)} type="button">
           <span className="block break-words text-sm font-semibold leading-5 text-foreground">{opening ? 'Opening...' : task.title}</span>
@@ -56,7 +58,7 @@ function TaskCard({ task, canDelete, opening, onOpen, onDelete }: {
         ) : <span className="task-meta"><UserRound aria-hidden="true" className="size-3.5" />Unassigned</span>}
         {canDelete && <button aria-label={`Delete ${task.title}`} className="task-delete-link" onClick={() => onDelete(task)} type="button">Delete</button>}
       </div>
-    </article>
+    </SpotlightCard>
   )
 }
 
@@ -123,13 +125,13 @@ export function WorkspaceTasksPage() {
         </Magnet>
       </div>
 
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3">
+      <SpotlightCard className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3">
         <div className="flex items-center gap-3">
           <span className="grid size-9 place-items-center rounded-lg bg-surface-elevated text-primary"><ClipboardList aria-hidden="true" className="size-4" /></span>
           <div><p className="text-sm font-semibold text-foreground">{selectedWorkspace.name}</p><p className="text-xs text-muted-foreground">{tasks.length} {tasks.length === 1 ? 'task' : 'tasks'} across all statuses</p></div>
         </div>
         <button className="task-refresh-button" disabled={loading} onClick={() => void refresh()} type="button"><RefreshCw aria-hidden="true" className="size-3.5" /> Refresh</button>
-      </div>
+      </SpotlightCard>
 
       {error && (
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/30 bg-surface px-4 py-3" role="alert">
@@ -143,24 +145,30 @@ export function WorkspaceTasksPage() {
           {columns.map((column) => <section className="task-column" key={column.status}><div className="task-column-heading"><span className="task-skeleton h-4 w-24" /><span className="task-skeleton size-6" /></div><div className="space-y-3"><span className="task-skeleton block h-36" /><span className="task-skeleton block h-28" /></div></section>)}
         </div>
       ) : tasks.length === 0 ? (
-        <section className="workspace-empty-state">
+        <SpotlightCard as="section" className="workspace-empty-state">
           <span className="workspace-empty-icon"><Check aria-hidden="true" className="size-5" /></span>
           <h2 className="mt-5 text-xl font-semibold tracking-[-0.035em] text-foreground">A clear board, ready for work</h2>
           <p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">Create the first task for {selectedWorkspace.name}. Assign it to a workspace member or leave it unassigned.</p>
-          <button className="dialog-primary-button mt-6" onClick={() => { setEditingTask(null); setCreating(true) }} type="button"><Plus aria-hidden="true" className="size-4" /> Create first task</button>
-        </section>
+          <div className="mt-6">
+            <Magnet magnetStrength={6} padding={28}>
+              <button className="dialog-primary-button" onClick={() => { setEditingTask(null); setCreating(true) }} type="button"><Plus aria-hidden="true" className="size-4" /> Create first task</button>
+            </Magnet>
+          </div>
+        </SpotlightCard>
       ) : (
         <div aria-label="Tasks grouped by status" className="task-board">
-          {columns.map((column) => {
+          {columns.map((column, index) => {
             const columnTasks = tasks.filter((task) => task.status === column.status)
             return (
-              <section aria-labelledby={`column-${column.status}`} className="task-column" key={column.status}>
-                <header className="task-column-heading">
-                  <h2 className="text-sm font-semibold text-foreground" id={`column-${column.status}`}>{column.title}</h2>
-                  <span aria-label={`${columnTasks.length} tasks`} className="task-column-count">{columnTasks.length}</span>
-                </header>
-                {columnTasks.length ? <div className="space-y-3">{columnTasks.map((task) => <TaskCard canDelete={canDelete(task)} key={task._id} opening={openingTaskId === task._id} onDelete={setDeletingTask} onOpen={(selected) => { void openTask(selected) }} task={task} />)}</div> : <p className="task-column-empty">No tasks here yet</p>}
-              </section>
+              <AnimatedContent className="min-w-0" delayMs={index * 60} distance={14} key={column.status}>
+                <section aria-labelledby={`column-${column.status}`} className="task-column">
+                  <header className="task-column-heading">
+                    <h2 className="text-sm font-semibold text-foreground" id={`column-${column.status}`}>{column.title}</h2>
+                    <span aria-label={`${columnTasks.length} tasks`} className="task-column-count">{columnTasks.length}</span>
+                  </header>
+                  {columnTasks.length ? <div className="space-y-3">{columnTasks.map((task) => <TaskCard canDelete={canDelete(task)} key={task._id} opening={openingTaskId === task._id} onDelete={setDeletingTask} onOpen={(selected) => { void openTask(selected) }} task={task} />)}</div> : <p className="task-column-empty">No tasks here yet</p>}
+                </section>
+              </AnimatedContent>
             )
           })}
         </div>

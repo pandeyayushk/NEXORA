@@ -1,5 +1,7 @@
 import type { PropsWithChildren } from 'react'
 import { Link } from 'react-router-dom'
+import { AnimatedContent } from '@/components/reactbits/AnimatedContent'
+import { SpotlightCard } from '@/components/reactbits/SpotlightCard'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 
 export function AuthPageFrame({ children }: PropsWithChildren) {
@@ -13,12 +15,14 @@ export function AuthPageFrame({ children }: PropsWithChildren) {
         <ThemeToggle />
       </header>
       <div className="mx-auto grid w-full max-w-6xl flex-1 items-center py-10 sm:py-14">
-        <div className="mx-auto w-full max-w-md">
-          {children}
-          <p className="mt-8 text-center text-xs text-muted-foreground">
+        <AnimatedContent className="mx-auto w-full max-w-md" distance={18}>
+          <SpotlightCard className="rounded-2xl border border-border bg-surface p-6 shadow-xs sm:p-8">
+            {children}
+          </SpotlightCard>
+          <p className="mt-6 text-center text-xs text-muted-foreground">
             A calmer way to move work forward.
           </p>
-        </div>
+        </AnimatedContent>
       </div>
     </main>
   )

@@ -3,6 +3,9 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Eye, EyeOff, LoaderCircle } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router-dom'
+import { BlurText } from '@/components/reactbits/BlurText'
+import { Magnet } from '@/components/reactbits/Magnet'
+import { ShinyText } from '@/components/reactbits/ShinyText'
 import { ApiError } from '@/lib/api-client'
 import { useAuth } from '@/providers/useAuth'
 import { AuthFormField } from '../components/AuthFormField'
@@ -42,8 +45,10 @@ export function RegisterPage() {
   return (
     <AuthPageFrame>
       <div className="mb-7">
-        <p className="eyebrow">A CLEARER WAY TO WORK</p>
-        <h1 className="text-3xl font-semibold tracking-[-0.045em] text-foreground">Create your account</h1>
+        <p className="eyebrow"><ShinyText text="A CLEARER WAY TO WORK" /></p>
+        <h1 className="text-3xl font-semibold tracking-[-0.045em] text-foreground">
+          <BlurText delayMs={35} text="Create your account" />
+        </h1>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">Set up your NEXORA account and bring your work into focus.</p>
       </div>
       <form className="space-y-4" noValidate onSubmit={handleSubmit(onSubmit)}>
@@ -74,10 +79,12 @@ export function RegisterPage() {
           )}
           {...register('confirmPassword')}
         />
-        <button className="auth-submit" disabled={isSubmitting} type="submit">
-          {isSubmitting && <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />}
-          {isSubmitting ? 'Creating account…' : 'Create account'}
-        </button>
+        <Magnet magnetStrength={8} padding={20} wrapperClassName="w-full">
+          <button className="auth-submit" disabled={isSubmitting} type="submit">
+            {isSubmitting && <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />}
+            {isSubmitting ? 'Creating account…' : 'Create account'}
+          </button>
+        </Magnet>
       </form>
       <p className="mt-6 text-center text-sm text-muted-foreground">
         Already have an account? <Link className="auth-text-link" to="/login">Sign in</Link>

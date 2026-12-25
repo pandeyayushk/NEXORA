@@ -4,8 +4,13 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { SiteIntroOverlay } from '@/components/shared/SiteIntroOverlay'
 import { PageLoader } from '@/components/shared/PageLoader'
-import { SpotlightCard } from '@/components/reactbits/SpotlightCard'
+import { AnimatedContent } from '@/components/reactbits/AnimatedContent'
+import { BlurText } from '@/components/reactbits/BlurText'
 import { Magnet } from '@/components/reactbits/Magnet'
+import { ShinyText } from '@/components/reactbits/ShinyText'
+import { SpotlightCard } from '@/components/reactbits/SpotlightCard'
+import { StarBorder } from '@/components/reactbits/StarBorder'
+import { TiltedCard } from '@/components/reactbits/TiltedCard'
 import { renderAppAt } from './render-app'
 import { server } from './server'
 
@@ -51,6 +56,10 @@ describe('bright colorful theme palettes and top pill navigation', () => {
     await user.click(within(primaryNav).getByRole('link', { name: 'Settings' }))
     expect(await screen.findByRole('heading', { name: 'Settings' })).toBeInTheDocument()
     expect(within(primaryNav).getByRole('link', { name: 'Settings' })).toHaveAttribute('aria-current', 'page')
+
+    await user.click(screen.getByRole('link', { name: 'Signed in as Asha Rao' }))
+    expect(await screen.findByRole('heading', { name: 'This channel went dark.' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Back home' })).toHaveAttribute('href', '/')
   })
 
   it('switches bright colorful theme palettes in Settings and persists the choice', async () => {
@@ -142,15 +151,24 @@ describe('public NEXORA landing page', () => {
     expect(loader).toHaveTextContent('Loading page…')
   })
 
-  it('renders React Bits SpotlightCard and Magnet safely', async () => {
+  it('renders React Bits UI components cleanly across interactions', async () => {
     const user = userEvent.setup()
     render(
-      <SpotlightCard>
-        <Magnet>
-          <button type="button">Magnetic action</button>
-        </Magnet>
-      </SpotlightCard>,
+      <AnimatedContent>
+        <TiltedCard>
+          <SpotlightCard as="section">
+            <ShinyText text="WORKSPACE" />
+            <h2><BlurText text="Ready to ship" /></h2>
+            <Magnet>
+              <StarBorder>
+                <button type="button">Magnetic action</button>
+              </StarBorder>
+            </Magnet>
+          </SpotlightCard>
+        </TiltedCard>
+      </AnimatedContent>,
     )
+    expect(screen.getByRole('heading', { name: 'Ready to ship' })).toBeInTheDocument()
     const button = screen.getByRole('button', { name: 'Magnetic action' })
     await user.click(button)
     expect(button).toBeInTheDocument()

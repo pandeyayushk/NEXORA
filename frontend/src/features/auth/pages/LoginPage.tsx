@@ -3,6 +3,9 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Eye, EyeOff, LoaderCircle } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { BlurText } from '@/components/reactbits/BlurText'
+import { Magnet } from '@/components/reactbits/Magnet'
+import { ShinyText } from '@/components/reactbits/ShinyText'
 import { ApiError } from '@/lib/api-client'
 import { useAuth } from '@/providers/useAuth'
 import { AuthFormField } from '../components/AuthFormField'
@@ -45,8 +48,10 @@ export function LoginPage() {
   return (
     <AuthPageFrame>
       <div className="mb-8">
-        <p className="eyebrow">YOUR WORK, IN FOCUS</p>
-        <h1 className="text-3xl font-semibold tracking-[-0.045em] text-foreground">Welcome back</h1>
+        <p className="eyebrow"><ShinyText text="YOUR WORK, IN FOCUS" /></p>
+        <h1 className="text-3xl font-semibold tracking-[-0.045em] text-foreground">
+          <BlurText delayMs={35} text="Welcome back" />
+        </h1>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">Sign in to continue to your NEXORA workspace.</p>
       </div>
       <form className="space-y-5" noValidate onSubmit={handleSubmit(onSubmit)}>
@@ -70,10 +75,12 @@ export function LoginPage() {
           )}
           {...register('password')}
         />
-        <button className="auth-submit" disabled={isSubmitting} type="submit">
-          {isSubmitting && <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />}
-          {isSubmitting ? 'Signing in…' : 'Sign in'}
-        </button>
+        <Magnet magnetStrength={8} padding={20} wrapperClassName="w-full">
+          <button className="auth-submit" disabled={isSubmitting} type="submit">
+            {isSubmitting && <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />}
+            {isSubmitting ? 'Signing in…' : 'Sign in'}
+          </button>
+        </Magnet>
       </form>
       <p className="mt-6 text-center text-sm text-muted-foreground">
         New to NEXORA? <Link className="auth-text-link" to="/register">Create an account</Link>

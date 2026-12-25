@@ -2,7 +2,7 @@ import { createBrowserRouter } from 'react-router-dom'
 import { lazy, Suspense } from 'react'
 import { NotFoundPage } from '@/components/shared/NotFoundPage'
 import { PageLoader } from '@/components/shared/PageLoader'
-import { HomeOrAppLayout, PublicOnlyRoute } from '@/features/auth/components/AuthRouteGuards'
+import { HomeOrAppLayout, PublicOnlyRoute, RequireAuth } from '@/features/auth/components/AuthRouteGuards'
 
 const LandingPage = lazy(() => import('@/features/landing/LandingPage').then((module) => ({ default: module.LandingPage })))
 const OverviewPage = lazy(() => import('@/features/overview/OverviewPage').then((module) => ({ default: module.OverviewPage })))
@@ -33,6 +33,12 @@ export const router = createBrowserRouter([
       { path: '/workspace-tasks', element: page(<WorkspaceTasksPage />) },
       { path: '/settings', element: page(<SettingsPage />) },
       { path: '/members', element: page(<MembersPage />) },
+    ],
+  },
+  {
+    element: <RequireAuth />,
+    children: [
+      { path: '/profile', element: <NotFoundPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

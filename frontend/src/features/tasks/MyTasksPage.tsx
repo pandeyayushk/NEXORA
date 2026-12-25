@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { CalendarDays, CircleAlert, FolderKanban, ListTodo, RefreshCw, UserRound } from 'lucide-react'
+import { AnimatedContent } from '@/components/reactbits/AnimatedContent'
+import { SpotlightCard } from '@/components/reactbits/SpotlightCard'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { membersApi } from '@/features/members/api/members-api'
 import type { WorkspaceMember } from '@/features/members/types/member'
@@ -45,7 +47,7 @@ function MyTaskCard({ task, canDelete, opening, onOpen, onDelete }: {
   onDelete: (task: MyTask) => void
 }) {
   return (
-    <article className="my-task-card">
+    <SpotlightCard as="article" className="my-task-card">
       <div className="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 flex-1">
           <button className="text-left" onClick={() => onOpen(task)} type="button">
@@ -68,7 +70,7 @@ function MyTaskCard({ task, canDelete, opening, onOpen, onDelete }: {
           {canDelete && <button aria-label={`Delete ${task.title}`} className="task-delete-link ml-1" onClick={() => onDelete(task)} type="button">Delete</button>}
         </div>
       </div>
-    </article>
+    </SpotlightCard>
   )
 }
 
@@ -140,7 +142,7 @@ export function MyTasksPage() {
         description="A focused view of the work assigned to you across your workspaces."
       />
 
-      <section aria-label="Filter assigned tasks" className="my-task-filters">
+      <SpotlightCard aria-label="Filter assigned tasks" as="section" className="my-task-filters">
         <div>
           <label className="my-task-filter-label" htmlFor="my-task-status">Status</label>
           <select className={fieldClass} id="my-task-status" onChange={(event) => setStatus(event.target.value as StatusFilter)} value={status}>
@@ -162,7 +164,7 @@ export function MyTasksPage() {
             {workspaces.map((workspace) => <option key={workspace._id} value={workspace._id}>{workspace.name}</option>)}
           </select>
         </div>
-      </section>
+      </SpotlightCard>
 
       <div className="my-task-summary">
         <p aria-live="polite" className="text-sm text-muted-foreground">
@@ -187,10 +189,14 @@ export function MyTasksPage() {
         </div>
       ) : tasks.length ? (
         <div className="space-y-3">
-          {tasks.map((task) => <MyTaskCard canDelete={canDelete(task)} key={task._id} opening={openingTaskId === task._id} onDelete={setDeletingTask} onOpen={(selected) => { void openTask(selected) }} task={task} />)}
+          {tasks.map((task, index) => (
+            <AnimatedContent delayMs={Math.min(index, 6) * 45} distance={12} key={task._id}>
+              <MyTaskCard canDelete={canDelete(task)} opening={openingTaskId === task._id} onDelete={setDeletingTask} onOpen={(selected) => { void openTask(selected) }} task={task} />
+            </AnimatedContent>
+          ))}
         </div>
       ) : (
-        <section className="workspace-empty-state">
+        <SpotlightCard as="section" className="workspace-empty-state">
           <span className="workspace-empty-icon"><ListTodo aria-hidden="true" className="size-5" /></span>
           <h2 className="mt-5 text-xl font-semibold tracking-[-0.035em] text-foreground">
             {error ? 'Tasks are unavailable right now' : hasFilters ? 'No tasks match these filters' : 'No tasks assigned to you yet'}
@@ -203,7 +209,7 @@ export function MyTasksPage() {
                 : 'Tasks assigned to you in workspaces you belong to will appear here.'}
           </p>
           {hasFilters && <button className="dialog-secondary-button mt-5" onClick={clearFilters} type="button">Clear filters</button>}
-        </section>
+        </SpotlightCard>
       )}
 
       <TaskDialog

@@ -1,5 +1,9 @@
 import { useState } from 'react'
 import { LoaderCircle, Plus, RotateCw, UsersRound } from 'lucide-react'
+import { AnimatedContent } from '@/components/reactbits/AnimatedContent'
+import { Magnet } from '@/components/reactbits/Magnet'
+import { ShinyText } from '@/components/reactbits/ShinyText'
+import { SpotlightCard } from '@/components/reactbits/SpotlightCard'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { AddMemberDialog } from '@/features/members/components/AddMemberDialog'
 import { MemberList } from '@/features/members/components/MemberList'
@@ -76,7 +80,7 @@ export function MembersPage() {
         <>
           <header className="members-page-toolbar">
             <div className="min-w-0">
-              <p className="eyebrow mb-2">CURRENT WORKSPACE</p>
+              <p className="eyebrow mb-2"><ShinyText text="CURRENT WORKSPACE" /></p>
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="break-words text-xl font-semibold tracking-[-0.035em] text-foreground">{selectedWorkspace.name}</h2>
                 <span className="workspace-role-badge">{isOwner ? 'Owner' : 'Member'}</span>
@@ -86,9 +90,11 @@ export function MembersPage() {
               </p>
             </div>
             {isOwner && (
-              <button className="workspace-primary-action" disabled={loading} onClick={() => setAddOpen(true)} type="button">
-                <Plus aria-hidden="true" className="size-4" /> Add member
-              </button>
+              <Magnet magnetStrength={6} padding={24}>
+                <button className="workspace-primary-action" disabled={loading} onClick={() => setAddOpen(true)} type="button">
+                  <Plus aria-hidden="true" className="size-4" /> Add member
+                </button>
+              </Magnet>
             )}
           </header>
 
@@ -107,22 +113,24 @@ export function MembersPage() {
           )}
 
           {!loading && loaded && members.length > 0 && (
-            <section aria-label={`${members.length} workspace members`} className="member-list-section">
-              <div className="member-list-heading" aria-hidden="true">
-                <span>People</span>
-                <span>Role</span>
-                {isOwner && <span className="member-actions-heading">Actions</span>}
-              </div>
-              <MemberList
-                currentUserId={userId}
-                isWorkspaceOwner={isOwner}
-                members={members}
-                onRemove={handleRemove}
-                onRoleChange={handleRoleChange}
-                ownerCount={ownerCount}
-                pendingMemberId={pendingMemberId}
-              />
-            </section>
+            <AnimatedContent distance={14}>
+              <SpotlightCard aria-label={`${members.length} workspace members`} as="section" className="member-list-section">
+                <div className="member-list-heading" aria-hidden="true">
+                  <span>People</span>
+                  <span>Role</span>
+                  {isOwner && <span className="member-actions-heading">Actions</span>}
+                </div>
+                <MemberList
+                  currentUserId={userId}
+                  isWorkspaceOwner={isOwner}
+                  members={members}
+                  onRemove={handleRemove}
+                  onRoleChange={handleRoleChange}
+                  ownerCount={ownerCount}
+                  pendingMemberId={pendingMemberId}
+                />
+              </SpotlightCard>
+            </AnimatedContent>
           )}
 
           {isOwner && (
@@ -141,11 +149,11 @@ export function MembersPage() {
 
 function MemberEmptyState({ description, title }: { description: string; title: string }) {
   return (
-    <section className="workspace-empty-state">
+    <SpotlightCard as="section" className="workspace-empty-state">
       <span aria-hidden="true" className="workspace-empty-icon"><UsersRound className="size-5" /></span>
       <h2 className="mt-5 text-lg font-semibold text-foreground">{title}</h2>
       <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">{description}</p>
-    </section>
+    </SpotlightCard>
   )
 }
 

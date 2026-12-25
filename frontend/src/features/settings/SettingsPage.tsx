@@ -6,6 +6,11 @@ import { Link } from 'react-router-dom'
 import { THEME_PALETTES } from '@/app/theme'
 import type { ThemePreference } from '@/app/theme'
 import { useTheme } from '@/app/useTheme'
+import { AnimatedContent } from '@/components/reactbits/AnimatedContent'
+import { Magnet } from '@/components/reactbits/Magnet'
+import { ShinyText } from '@/components/reactbits/ShinyText'
+import { SpotlightCard } from '@/components/reactbits/SpotlightCard'
+import { TiltedCard } from '@/components/reactbits/TiltedCard'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { DeleteWorkspaceDialog } from '@/features/workspaces/components/DeleteWorkspaceDialog'
@@ -38,10 +43,8 @@ export function SettingsPage() {
         description="Make NEXORA feel comfortable and personal in your everyday workflow."
       />
 
-      <section
-        aria-labelledby="appearance-heading"
-        className="mb-6 max-w-4xl rounded-2xl border border-border bg-surface p-4 shadow-xs sm:p-6 lg:p-8"
-      >
+      <AnimatedContent distance={14}>
+        <SpotlightCard aria-labelledby="appearance-heading" as="section" className="mb-6 max-w-4xl rounded-2xl border border-border bg-surface p-4 shadow-xs sm:p-6 lg:p-8">
         <div className="flex flex-col gap-5 border-b border-border pb-6 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <h2 className="text-lg font-semibold tracking-[-0.025em] text-foreground" id="appearance-heading">Appearance</h2>
@@ -57,25 +60,27 @@ export function SettingsPage() {
             const selected = preference === value
             return (
               <li key={value}>
-                <button
-                  aria-pressed={selected}
-                  className={`settings-mode-card${selected ? ' is-selected' : ''}`}
-                  onClick={() => setPreference(value)}
-                  type="button"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className={`grid size-9 place-items-center rounded-xl ${selected ? 'bg-primary text-primary-foreground' : 'bg-surface-elevated text-muted-foreground'}`}>
-                      <Icon aria-hidden="true" className="size-4" />
-                    </span>
-                    {selected && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-surface-elevated px-2.5 py-0.5 text-[0.7rem] font-semibold text-primary">
-                        <Check aria-hidden="true" className="size-3" /> Active
+                <TiltedCard className="h-full" rotateAmplitude={4} scaleOnHover={1.015}>
+                  <button
+                    aria-pressed={selected}
+                    className={`settings-mode-card${selected ? ' is-selected' : ''}`}
+                    onClick={() => setPreference(value)}
+                    type="button"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className={`grid size-9 place-items-center rounded-xl ${selected ? 'bg-primary text-primary-foreground' : 'bg-surface-elevated text-muted-foreground'}`}>
+                        <Icon aria-hidden="true" className="size-4" />
                       </span>
-                    )}
-                  </div>
-                  <h3 className="mt-4 text-sm font-semibold text-foreground">{label}</h3>
-                  <p className="mt-1 text-xs leading-5 text-muted-foreground">{description}</p>
-                </button>
+                      {selected && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-surface-elevated px-2.5 py-0.5 text-[0.7rem] font-semibold text-primary">
+                          <Check aria-hidden="true" className="size-3" /> Active
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="mt-4 text-sm font-semibold text-foreground">{label}</h3>
+                    <p className="mt-1 text-xs leading-5 text-muted-foreground">{description}</p>
+                  </button>
+                </TiltedCard>
               </li>
             )
           })}
@@ -103,54 +108,58 @@ export function SettingsPage() {
               const selected = palette === option.id
               return (
                 <li key={option.id}>
-                  <button
-                    aria-label={`${option.name} color palette`}
-                    aria-pressed={selected}
-                    className={`palette-card${selected ? ' is-selected' : ''}`}
-                    onClick={() => setPalette(option.id)}
-                    type="button"
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <div aria-hidden="true" className="palette-swatches">
-                        {option.swatches.map((color, index) => (
-                          <span
-                            className="palette-swatch-dot"
-                            key={`${option.id}-${index}`}
-                            style={{ backgroundColor: color }}
-                          />
-                        ))}
-                      </div>
-                      {selected ? (
-                        <span className="palette-active-badge">
-                          <Check aria-hidden="true" className="size-3" /> Active
-                        </span>
-                      ) : (
-                        <span className="text-[0.7rem] font-medium text-muted-foreground">Select</span>
-                      )}
-                    </div>
-                    <div
-                      aria-hidden="true"
-                      className="palette-preview-bar"
-                      style={{ backgroundColor: option.swatches[2] }}
+                  <TiltedCard className="h-full" rotateAmplitude={4} scaleOnHover={1.015}>
+                    <button
+                      aria-label={`${option.name} color palette`}
+                      aria-pressed={selected}
+                      className={`palette-card${selected ? ' is-selected' : ''}`}
+                      onClick={() => setPalette(option.id)}
+                      type="button"
                     >
-                      <span className="palette-preview-pill" style={{ backgroundColor: option.swatches[0] }} />
-                      <span className="palette-preview-chip" style={{ backgroundColor: option.swatches[1] }} />
-                      <span className="palette-preview-chip opacity-60" style={{ backgroundColor: option.swatches[1] }} />
-                    </div>
-                    <span className="mt-3 block text-sm font-semibold text-foreground">{option.name}</span>
-                    <span className="mt-1 block text-xs leading-5 text-muted-foreground">{option.description}</span>
-                  </button>
+                      <div className="flex items-center justify-between gap-3">
+                        <div aria-hidden="true" className="palette-swatches">
+                          {option.swatches.map((color, index) => (
+                            <span
+                              className="palette-swatch-dot"
+                              key={`${option.id}-${index}`}
+                              style={{ backgroundColor: color }}
+                            />
+                          ))}
+                        </div>
+                        {selected ? (
+                          <span className="palette-active-badge">
+                            <Check aria-hidden="true" className="size-3" /> Active
+                          </span>
+                        ) : (
+                          <span className="text-[0.7rem] font-medium text-muted-foreground">Select</span>
+                        )}
+                      </div>
+                      <div
+                        aria-hidden="true"
+                        className="palette-preview-bar"
+                        style={{ backgroundColor: option.swatches[2] }}
+                      >
+                        <span className="palette-preview-pill" style={{ backgroundColor: option.swatches[0] }} />
+                        <span className="palette-preview-chip" style={{ backgroundColor: option.swatches[1] }} />
+                        <span className="palette-preview-chip opacity-60" style={{ backgroundColor: option.swatches[1] }} />
+                      </div>
+                      <span className="mt-3 block text-sm font-semibold text-foreground">{option.name}</span>
+                      <span className="mt-1 block text-xs leading-5 text-muted-foreground">{option.description}</span>
+                    </button>
+                  </TiltedCard>
                 </li>
               )
             })}
           </ul>
         </div>
-      </section>
+        </SpotlightCard>
+      </AnimatedContent>
 
-      <section aria-labelledby="workspace-settings-heading" className="max-w-4xl rounded-2xl border border-border bg-surface p-4 shadow-xs sm:p-6 lg:p-8">
+      <AnimatedContent delayMs={80} distance={14}>
+        <SpotlightCard aria-labelledby="workspace-settings-heading" as="section" className="max-w-4xl rounded-2xl border border-border bg-surface p-4 shadow-xs sm:p-6 lg:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-5">
           <div>
-            <p className="eyebrow">SELECTED WORKSPACE</p>
+            <p className="eyebrow"><ShinyText text="SELECTED WORKSPACE" /></p>
             <h2 className="text-lg font-semibold tracking-[-0.025em] text-foreground" id="workspace-settings-heading">Workspace information</h2>
             <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
               {selectedWorkspace ? 'Details shared with people who belong to this workspace.' : 'Choose a workspace to view its information and permissions.'}
@@ -182,7 +191,8 @@ export function SettingsPage() {
           </p>
         )}
         {!loading && selectedWorkspace && <WorkspaceInformation key={selectedWorkspace._id} workspace={selectedWorkspace} />}
-      </section>
+        </SpotlightCard>
+      </AnimatedContent>
     </section>
   )
 }
@@ -261,10 +271,12 @@ function WorkspaceInformation({ workspace }: { workspace: Workspace }) {
             <button className="workspace-danger-action justify-center sm:justify-start" onClick={() => setDeleteOpen(true)} type="button">
               <Trash2 aria-hidden="true" className="size-4" /> Delete workspace
             </button>
-            <button className="workspace-primary-action justify-center" disabled={!isDirty || isSubmitting} type="submit">
-              {isSubmitting && <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />}
-              {isSubmitting ? 'Saving…' : 'Save changes'}
-            </button>
+            <Magnet magnetStrength={6} padding={24}>
+              <button className="workspace-primary-action justify-center" disabled={!isDirty || isSubmitting} type="submit">
+                {isSubmitting && <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />}
+                {isSubmitting ? 'Saving…' : 'Save changes'}
+              </button>
+            </Magnet>
           </div>
         ) : (
           <p className="border-t border-border pt-5 text-sm leading-6 text-muted-foreground">

@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight, ArrowUpRight, CalendarDays, Check, Play, RotateCcw } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { AnimatedContent } from '@/components/reactbits/AnimatedContent'
 import { BlurText } from '@/components/reactbits/BlurText'
 import { Magnet } from '@/components/reactbits/Magnet'
 import { ShinyText } from '@/components/reactbits/ShinyText'
 import { SpotlightCard } from '@/components/reactbits/SpotlightCard'
+import { StarBorder } from '@/components/reactbits/StarBorder'
+import { TiltedCard } from '@/components/reactbits/TiltedCard'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 
 type DemoStatus = 'TODO' | 'IN_PROGRESS' | 'IN_REVIEW' | 'COMPLETED'
@@ -208,10 +211,12 @@ export function LandingPage() {
 
             <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
               <Magnet magnetStrength={6} padding={36} wrapperClassName="w-full sm:w-auto">
-                <Link className="workspace-primary-action w-full justify-center rounded-full px-6 sm:w-auto" to="/register">
-                  Create free workspace
-                  <ArrowRight aria-hidden="true" className="size-4" />
-                </Link>
+                <StarBorder className="w-full sm:w-auto" speed="4.5s">
+                  <Link className="workspace-primary-action w-full justify-center rounded-full px-6 sm:w-auto" to="/register">
+                    Create free workspace
+                    <ArrowRight aria-hidden="true" className="size-4" />
+                  </Link>
+                </StarBorder>
               </Magnet>
               <Link className="workspace-secondary-action justify-center rounded-full px-6" to="/login">
                 Sign in
@@ -230,7 +235,8 @@ export function LandingPage() {
           </div>
 
           <aside aria-label="Interactive task preview" className="lg:col-span-5">
-            <div className="landing-computer">
+            <TiltedCard rotateAmplitude={3.5} scaleOnHover={1.01}>
+              <div className="landing-computer">
               <div className="landing-monitor-bezel">
                 <div aria-hidden="true" className="landing-monitor-camera">
                   <span className="landing-monitor-lens" />
@@ -391,17 +397,20 @@ export function LandingPage() {
               <div aria-hidden="true" className="landing-monitor-stand" />
               <div aria-hidden="true" className="landing-monitor-base" />
             </div>
+            </TiltedCard>
           </aside>
         </section>
 
         <section aria-label="Key features" className="mt-16 border-t border-border pt-10 sm:mt-24 sm:pt-12">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
-            {productFeatures.map((item) => (
-              <SpotlightCard className="rounded-2xl border border-border bg-surface p-5" key={item.index}>
-                <span className="font-mono text-xs font-semibold text-primary">{item.index}</span>
-                <h2 className="mt-2 text-sm font-semibold text-foreground">{item.title}</h2>
-                <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.body}</p>
-              </SpotlightCard>
+            {productFeatures.map((item, index) => (
+              <AnimatedContent className="h-full" delayMs={index * 70} distance={18} key={item.index}>
+                <SpotlightCard className="h-full rounded-2xl border border-border bg-surface p-5">
+                  <span className="font-mono text-xs font-semibold text-primary">{item.index}</span>
+                  <h2 className="mt-2 text-sm font-semibold text-foreground">{item.title}</h2>
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.body}</p>
+                </SpotlightCard>
+              </AnimatedContent>
             ))}
           </div>
         </section>

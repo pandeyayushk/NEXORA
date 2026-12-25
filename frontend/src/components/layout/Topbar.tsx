@@ -9,7 +9,7 @@ import {
   Settings2,
   UsersRound,
 } from 'lucide-react'
-import { NavLink, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { WorkspaceSwitcher } from '@/features/workspaces/components/WorkspaceSwitcher'
 import { useAuth } from '@/providers/useAuth'
@@ -70,13 +70,14 @@ export function Topbar() {
 
         <div className="top-navbar-right">
           <ThemeToggle />
-          <span
+          <Link
             aria-label={`Signed in as ${user?.name ?? user?.email ?? 'user'}`}
             className="profile-placeholder"
-            title={user?.name ?? user?.email ?? 'Signed in'}
+            title={user?.name ?? user?.email ?? 'Profile'}
+            to="/profile"
           >
             <CircleUserRound aria-hidden="true" />
-          </span>
+          </Link>
           <span className="hidden max-w-28 truncate text-sm font-medium text-muted-foreground 2xl:inline">
             {user?.name}
           </span>
