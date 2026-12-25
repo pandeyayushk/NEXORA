@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { LaptopMinimal, LoaderCircle, Moon, RotateCw, Sun, Trash2 } from 'lucide-react'
+import { Check, LaptopMinimal, LoaderCircle, Moon, Palette, RotateCw, Sun, Trash2 } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { Link } from 'react-router-dom'
+import { THEME_PALETTES } from '@/app/theme'
+import type { ThemePreference } from '@/app/theme'
+import { useTheme } from '@/app/useTheme'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { DeleteWorkspaceDialog } from '@/features/workspaces/components/DeleteWorkspaceDialog'
@@ -12,49 +15,139 @@ import type { Workspace } from '@/features/workspaces/types/workspace'
 import { ApiError } from '@/lib/api-client'
 import { useWorkspace } from '@/providers/useWorkspace'
 
-const appearanceOptions = [
-  { label: 'Light', description: 'A bright canvas for daytime work.', Icon: Sun },
-  { label: 'Dark', description: 'A softer view in low-light spaces.', Icon: Moon },
-  { label: 'System', description: 'Follow your device appearance.', Icon: LaptopMinimal },
+const appearanceOptions: {
+  value: ThemePreference
+  label: string
+  description: string
+  Icon: typeof Sun
+}[] = [
+  { value: 'light', label: 'Light', description: 'A bright canvas for daytime work.', Icon: Sun },
+  { value: 'dark', label: 'Dark', description: 'A softer view in low-light spaces.', Icon: Moon },
+  { value: 'system', label: 'System', description: 'Follow your device appearance.', Icon: LaptopMinimal },
 ]
 
 export function SettingsPage() {
   const { selectedWorkspace, loading, loaded, error, refreshWorkspaces } = useWorkspace()
+  const { preference, setPreference, palette, setPalette } = useTheme()
+
   return (
     <section aria-labelledby="settings-heading">
       <PageHeader
         headingId="settings-heading"
         title="Settings"
-        description="Make NEXORA feel comfortable in your everyday workflow."
+        description="Make NEXORA feel comfortable and personal in your everyday workflow."
       />
 
       <section
         aria-labelledby="appearance-heading"
-        className="mb-6 max-w-3xl rounded-2xl border border-border bg-surface p-6 sm:p-8"
+        className="mb-6 max-w-4xl rounded-2xl border border-border bg-surface p-6 shadow-xs sm:p-8"
       >
         <div className="flex flex-col gap-5 border-b border-border pb-6 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <h2 className="text-lg font-semibold tracking-[-0.025em] text-foreground" id="appearance-heading">Appearance</h2>
             <p className="mt-1.5 max-w-lg text-sm leading-6 text-muted-foreground">
-              Choose how NEXORA looks on this device. Your choice is saved for your next visit.
+              Choose how NEXORA looks on this device. Your mode and color palette are saved automatically.
             </p>
           </div>
           <ThemeToggle />
         </div>
+
         <ul className="mt-6 grid gap-3 sm:grid-cols-3">
-          {appearanceOptions.map(({ label, description, Icon }) => (
-            <li className="rounded-xl border border-border bg-background p-4" key={label}>
-              <span className="grid size-9 place-items-center rounded-lg bg-surface-elevated text-muted-foreground">
-                <Icon aria-hidden="true" className="size-4" />
-              </span>
-              <h3 className="mt-4 text-sm font-medium text-foreground">{label}</h3>
-              <p className="mt-1 text-xs leading-5 text-muted-foreground">{description}</p>
-            </li>
-          ))}
+          {appearanceOptions.map(({ value, label, description, Icon }) => {
+            const selected = preference === value
+            return (
+              <li key={value}>
+                <button
+                  aria-pressed={selected}
+                  className={`settings-mode-card${selected ? ' is-selected' : ''}`}
+                  onClick={() => setPreference(value)}
+                  type="button"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className={`grid size-9 place-items-center rounded-xl ${selected ? 'bg-primary text-primary-foreground' : 'bg-surface-elevated text-muted-foreground'}`}>
+                      <Icon aria-hidden="true" className="size-4" />
+                    </span>
+                    {selected && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-surface-elevated px-2.5 py-0.5 text-[0.7rem] font-semibold text-primary">
+                        <Check aria-hidden="true" className="size-3" /> Active
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="mt-4 text-sm font-semibold text-foreground">{label}</h3>
+                  <p className="mt-1 text-xs leading-5 text-muted-foreground">{description}</p>
+                </button>
+              </li>
+            )
+          })}
         </ul>
+
+        <div className="mt-8 border-t border-border pt-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-elevated text-primary">
+                <Palette className="size-5" />
+              </span>
+              <div>
+                <h3 className="text-base font-semibold tracking-[-0.02em] text-foreground" id="palette-heading">
+                  Color palette
+                </h3>
+                <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                  Bright, uplifting color themes that tint surfaces, buttons, and navigation pills.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <ul aria-labelledby="palette-heading" className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {THEME_PALETTES.map((option) => {
+              const selected = palette === option.id
+              return (
+                <li key={option.id}>
+                  <button
+                    aria-label={`${option.name} color palette`}
+                    aria-pressed={selected}
+                    className={`palette-card${selected ? ' is-selected' : ''}`}
+                    onClick={() => setPalette(option.id)}
+                    type="button"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <div aria-hidden="true" className="palette-swatches">
+                        {option.swatches.map((color, index) => (
+                          <span
+                            className="palette-swatch-dot"
+                            key={`${option.id}-${index}`}
+                            style={{ backgroundColor: color }}
+                          />
+                        ))}
+                      </div>
+                      {selected ? (
+                        <span className="palette-active-badge">
+                          <Check aria-hidden="true" className="size-3" /> Active
+                        </span>
+                      ) : (
+                        <span className="text-[0.7rem] font-medium text-muted-foreground">Select</span>
+                      )}
+                    </div>
+                    <div
+                      aria-hidden="true"
+                      className="palette-preview-bar"
+                      style={{ backgroundColor: option.swatches[2] }}
+                    >
+                      <span className="palette-preview-pill" style={{ backgroundColor: option.swatches[0] }} />
+                      <span className="palette-preview-chip" style={{ backgroundColor: option.swatches[1] }} />
+                      <span className="palette-preview-chip opacity-60" style={{ backgroundColor: option.swatches[1] }} />
+                    </div>
+                    <span className="mt-3 block text-sm font-semibold text-foreground">{option.name}</span>
+                    <span className="mt-1 block text-xs leading-5 text-muted-foreground">{option.description}</span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
       </section>
 
-      <section aria-labelledby="workspace-settings-heading" className="max-w-3xl rounded-2xl border border-border bg-surface p-6 sm:p-8">
+      <section aria-labelledby="workspace-settings-heading" className="max-w-4xl rounded-2xl border border-border bg-surface p-6 shadow-xs sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-5">
           <div>
             <p className="eyebrow">SELECTED WORKSPACE</p>
@@ -144,7 +237,7 @@ function WorkspaceInformation({ workspace }: { workspace: Workspace }) {
           <input
             aria-describedby={errors.name ? 'settings-workspace-name-error' : undefined}
             aria-invalid={!!errors.name}
-            className="auth-input min-h-12 w-full rounded-lg border border-input bg-surface px-3.5 text-sm text-foreground disabled:opacity-70"
+            className="auth-input min-h-12 w-full rounded-xl border border-input bg-surface px-3.5 text-sm text-foreground disabled:opacity-70"
             id="settings-workspace-name"
             readOnly={!isOwner}
             {...register('name')}
@@ -156,7 +249,7 @@ function WorkspaceInformation({ workspace }: { workspace: Workspace }) {
           <textarea
             aria-describedby={errors.description ? 'settings-workspace-description-error' : undefined}
             aria-invalid={!!errors.description}
-            className="auth-input min-h-28 w-full resize-y rounded-lg border border-input bg-surface px-3.5 py-3 text-sm text-foreground disabled:opacity-70"
+            className="auth-input min-h-28 w-full resize-y rounded-xl border border-input bg-surface px-3.5 py-3 text-sm text-foreground disabled:opacity-70"
             id="settings-workspace-description"
             readOnly={!isOwner}
             {...register('description')}

@@ -3,7 +3,11 @@ import { Check, ChevronDown, LoaderCircle, PanelsTopLeft, Plus } from 'lucide-re
 import { useWorkspace } from '@/providers/useWorkspace'
 import { CreateWorkspaceDialog } from './CreateWorkspaceDialog'
 
-export function WorkspaceSwitcher() {
+type WorkspaceSwitcherProps = {
+  compact?: boolean
+}
+
+export function WorkspaceSwitcher({ compact = false }: WorkspaceSwitcherProps) {
   const { workspaces, selectedWorkspace, loading, loaded, error, selectWorkspace, refreshWorkspaces } = useWorkspace()
   const [open, setOpen] = useState(false)
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -44,26 +48,26 @@ export function WorkspaceSwitcher() {
 
   return (
     <>
-      <div className="workspace-switcher" ref={rootRef}>
-        <p className="workspace-switcher-label">Workspace</p>
+      <div className={compact ? 'workspace-switcher-compact' : 'workspace-switcher'} ref={rootRef}>
+        {!compact && <p className="workspace-switcher-label">Workspace</p>}
         <button
           aria-controls={panelId}
           aria-expanded={open}
           aria-haspopup="dialog"
-          className="workspace-switcher-trigger"
+          className={compact ? 'workspace-switcher-pill-trigger' : 'workspace-switcher-trigger'}
           disabled={loading}
           onClick={() => setOpen((current) => !current)}
           ref={triggerRef}
           type="button"
         >
-          <span aria-hidden="true" className="workspace-switcher-icon">
+          <span aria-hidden="true" className={compact ? 'workspace-switcher-pill-icon' : 'workspace-switcher-icon'}>
             {loading ? <LoaderCircle className="size-4 animate-spin" /> : <PanelsTopLeft className="size-4" />}
           </span>
           <span className="min-w-0 flex-1 text-left">
-            <span className="block truncate text-xs font-medium text-foreground">
+            <span className="block truncate text-xs font-semibold text-foreground">
               {loading ? 'Loading workspaces…' : selectedWorkspace?.name ?? 'No workspace selected'}
             </span>
-            <span className="mt-0.5 block truncate text-[0.68rem] text-muted-foreground">
+            <span className={compact ? 'sr-only' : 'mt-0.5 block truncate text-[0.68rem] text-muted-foreground'}>
               {loading ? 'Getting your workspaces' : selectedWorkspace ? 'Current workspace' : 'Select or create a workspace'}
             </span>
           </span>

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { FolderKanban, LoaderCircle, Plus, RotateCw } from 'lucide-react'
+import { ClipboardList, FolderKanban, ListTodo, LoaderCircle, Plus, RotateCw, Settings2, UsersRound } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { CreateWorkspaceDialog } from '@/features/workspaces/components/CreateWorkspaceDialog'
@@ -74,15 +74,28 @@ export function OverviewPage() {
             </div>
             <div className="mt-8 border-t border-border pt-5">
               <p className="text-sm text-muted-foreground">
-                This is the workspace currently selected in your navigation. Shared work will be organized here.
+                This is the workspace currently selected in your navigation. Jump straight into your board, tasks, or team.
               </p>
-              <Link className="workspace-inline-link mt-4 inline-flex" to="/settings">Workspace settings</Link>
+              <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                <Link className="workspace-primary-action rounded-full" to="/workspace-tasks">
+                  <ClipboardList aria-hidden="true" className="size-4" /> Open board
+                </Link>
+                <Link className="workspace-secondary-action rounded-full" to="/tasks">
+                  <ListTodo aria-hidden="true" className="size-4" /> My tasks
+                </Link>
+                <Link className="workspace-secondary-action rounded-full" to="/members">
+                  <UsersRound aria-hidden="true" className="size-4" /> Team members
+                </Link>
+                <Link className="workspace-inline-link ml-1 inline-flex items-center gap-1.5" to="/settings">
+                  <Settings2 aria-hidden="true" className="size-3.5" /> Workspace settings
+                </Link>
+              </div>
             </div>
           </section>
-          <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">
+          <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
             <h3 className="text-sm font-semibold text-foreground">A focused place for your team</h3>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              Workspace members share the same home for collaboration. Task and member tools will appear here as those parts of NEXORA are connected.
+              Workspace members share the same home for collaboration. Use the top pill bar to glide between your board, personal tasks, members, and bright theme settings.
             </p>
           </section>
         </div>

@@ -1,23 +1,34 @@
-import { CircleUserRound, LogOut, LoaderCircle } from 'lucide-react'
-import { useLocation, useNavigate } from 'react-router-dom'
-import { ThemeToggle } from '@/components/ui/ThemeToggle'
-import { useAuth } from '@/providers/useAuth'
 import { useState } from 'react'
+import {
+  CircleUserRound,
+  ClipboardList,
+  LayoutDashboard,
+  ListTodo,
+  LoaderCircle,
+  LogOut,
+  Settings2,
+  UsersRound,
+} from 'lucide-react'
+import { NavLink, useNavigate } from 'react-router-dom'
+import { ThemeToggle } from '@/components/ui/ThemeToggle'
+import { WorkspaceSwitcher } from '@/features/workspaces/components/WorkspaceSwitcher'
+import { useAuth } from '@/providers/useAuth'
 
-const pageContexts: Record<string, string> = {
-  '/': 'Overview',
-  '/tasks': 'My Tasks',
-  '/workspace-tasks': 'Workspace tasks',
-  '/settings': 'Settings',
-  '/members': 'Members',
-}
+const navItems = [
+  { to: '/', label: 'Overview', Icon: LayoutDashboard, end: true },
+  { to: '/workspace-tasks', label: 'Workspace tasks', Icon: ClipboardList, end: false },
+  { to: '/tasks', label: 'My Tasks', Icon: ListTodo, end: false },
+  { to: '/members', label: 'Members', Icon: UsersRound, end: false },
+  { to: '/settings', label: 'Settings', Icon: Settings2, end: false },
+]
+
+const topNavPillClass = ({ isActive }: { isActive: boolean }) =>
+  `top-nav-pill${isActive ? ' is-active' : ''}`
 
 export function Topbar() {
-  const { pathname } = useLocation()
   const navigate = useNavigate()
   const { user, logout } = useAuth()
   const [loggingOut, setLoggingOut] = useState(false)
-  const currentPage = pageContexts[pathname] ?? 'Page not found'
 
   const handleLogout = async () => {
     setLoggingOut(true)
@@ -36,27 +47,56 @@ export function Topbar() {
   }
 
   return (
-    <header className="flex h-16 items-center justify-between gap-4 border-b border-border bg-surface px-5 sm:h-[4.5rem] sm:px-8 lg:px-12">
-      <nav aria-label="Breadcrumb" className="min-w-0">
-        <ol className="flex items-center gap-2 text-sm">
-          <li className="hidden text-muted-foreground sm:block">NEXORA</li>
-          <li aria-hidden="true" className="hidden text-border sm:block">/</li>
-          <li aria-current="page" className="truncate font-medium text-foreground">
-            {currentPage}
-          </li>
-        </ol>
-      </nav>
+    <header className="top-navbar">
+      <div className="top-navbar-inner">
+        <div className="flex min-w-0 items-center gap-2.5 xl:gap-3">
+          <NavLink aria-label="NEXORA overview" className="brand-lockup shrink-0" end to="/">
+            <span aria-hidden="true" className="brand-symbol">N</span>
+            <span className="hidden sm:inline lg:hidden xl:inline">NEXORA</span>
+          </NavLink>
+          <div className="hidden lg:block">
+            <WorkspaceSwitcher compact />
+          </div>
+        </div>
 
-      <div className="flex shrink-0 items-center gap-2 sm:gap-5">
-        <ThemeToggle />
-        <span aria-label={`Signed in as ${user?.name ?? user?.email ?? 'user'}`} className="profile-placeholder">
-          <CircleUserRound aria-hidden="true" />
-        </span>
-        <span className="hidden max-w-36 truncate text-sm text-muted-foreground md:inline">{user?.name}</span>
-        <button aria-label="Sign out" className="logout-button" disabled={loggingOut} onClick={() => void handleLogout()} type="button">
-          {loggingOut ? <LoaderCircle aria-hidden="true" className="size-4 animate-spin" /> : <LogOut aria-hidden="true" className="size-4" />}
-          <span className="hidden sm:inline">{loggingOut ? 'Signing out' : 'Sign out'}</span>
-        </button>
+        <nav aria-label="Primary navigation" className="top-nav-pill-bar">
+          {navItems.map(({ to, label, Icon, end }) => (
+            <NavLink className={topNavPillClass} end={end} key={to} to={to}>
+              <Icon aria-hidden="true" className="size-4 shrink-0" />
+              <span>{label}</span>
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+          <ThemeToggle />
+          <span
+            aria-label={`Signed in as ${user?.name ?? user?.email ?? 'user'}`}
+            className="profile-placeholder"
+            title={user?.name ?? user?.email ?? 'Signed in'}
+          >
+            <CircleUserRound aria-hidden="true" />
+          </span>
+          <span className="hidden max-w-28 truncate text-sm font-medium text-muted-foreground 2xl:inline">
+            {user?.name}
+          </span>
+          <button
+            aria-label="Sign out"
+            className="logout-button"
+            disabled={loggingOut}
+            onClick={() => void handleLogout()}
+            type="button"
+          >
+            {loggingOut ? (
+              <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+            ) : (
+              <LogOut aria-hidden="true" className="size-4" />
+            )}
+            <span className="hidden sm:inline lg:hidden xl:inline">
+              {loggingOut ? 'Signing out' : 'Sign out'}
+            </span>
+          </button>
+        </div>
       </div>
     </header>
   )
