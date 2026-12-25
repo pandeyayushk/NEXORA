@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { CalendarDays, Check, CircleAlert, ClipboardList, Plus, RefreshCw, UserRound } from 'lucide-react'
+import { Magnet } from '@/components/reactbits/Magnet'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { useAuth } from '@/providers/useAuth'
 import { useWorkspace } from '@/providers/useWorkspace'
@@ -115,9 +116,11 @@ export function WorkspaceTasksPage() {
         <div className="[&>header]:mb-0">
           <PageHeader headingId="workspace-tasks-heading" title="Workspace tasks" description={`Move shared work forward in ${selectedWorkspace.name}.`} />
         </div>
-        <button className="dialog-primary-button w-full shrink-0 sm:w-auto" onClick={() => { setEditingTask(null); setCreating(true) }} type="button">
-          <Plus aria-hidden="true" className="size-4" /> New task
-        </button>
+        <Magnet magnetStrength={6} padding={28} wrapperClassName="w-full sm:w-auto">
+          <button className="dialog-primary-button w-full shrink-0 sm:w-auto" onClick={() => { setEditingTask(null); setCreating(true) }} type="button">
+            <Plus aria-hidden="true" className="size-4" /> New task
+          </button>
+        </Magnet>
       </div>
 
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3">

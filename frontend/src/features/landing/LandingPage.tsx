@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight, ArrowUpRight, CalendarDays, Check, Play, RotateCcw } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { BlurText } from '@/components/reactbits/BlurText'
+import { Magnet } from '@/components/reactbits/Magnet'
+import { ShinyText } from '@/components/reactbits/ShinyText'
+import { SpotlightCard } from '@/components/reactbits/SpotlightCard'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 
 type DemoStatus = 'TODO' | 'IN_PROGRESS' | 'IN_REVIEW' | 'COMPLETED'
@@ -185,24 +189,30 @@ export function LandingPage() {
       <main className="mx-auto w-full max-w-7xl px-5 pb-20 pt-10 sm:px-8 sm:pt-14 lg:px-12 lg:pt-20">
         <section aria-labelledby="landing-hero-heading" className="grid items-start gap-12 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-7 lg:pr-6">
-            <p className="font-mono text-xs uppercase tracking-[0.14em] text-primary">
-              ORGANIZE PROJECTS TOGETHER
+            <p className="font-mono text-xs uppercase tracking-[0.14em]">
+              <ShinyText text="ORGANIZE PROJECTS TOGETHER" />
             </p>
             <h1
               className="mt-4 text-[2.25rem] font-semibold leading-[1.04] tracking-[-0.045em] text-foreground sm:text-5xl lg:text-[3.85rem]"
               id="landing-hero-heading"
             >
-              Keep every project, task, and teammate on the same page.
+              <BlurText
+                delayMs={42}
+                startDelayMs={700}
+                text="Keep every project, task, and teammate on the same page."
+              />
             </h1>
             <p className="mt-6 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
               Create shared workspaces for each team, guide tasks from To Do to Done with clear priorities and due dates, and check everything assigned to you in one personal view.
             </p>
 
             <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
-              <Link className="workspace-primary-action justify-center rounded-full px-6" to="/register">
-                Create free workspace
-                <ArrowRight aria-hidden="true" className="size-4" />
-              </Link>
+              <Magnet magnetStrength={6} padding={36} wrapperClassName="w-full sm:w-auto">
+                <Link className="workspace-primary-action w-full justify-center rounded-full px-6 sm:w-auto" to="/register">
+                  Create free workspace
+                  <ArrowRight aria-hidden="true" className="size-4" />
+                </Link>
+              </Magnet>
               <Link className="workspace-secondary-action justify-center rounded-full px-6" to="/login">
                 Sign in
                 <ArrowUpRight aria-hidden="true" className="size-4 text-muted-foreground" />
@@ -385,34 +395,38 @@ export function LandingPage() {
         </section>
 
         <section aria-label="Key features" className="mt-16 border-t border-border pt-10 sm:mt-24 sm:pt-12">
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-10">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
             {productFeatures.map((item) => (
-              <div className="border-l border-border pl-4" key={item.index}>
+              <SpotlightCard className="rounded-2xl border border-border bg-surface p-5" key={item.index}>
                 <span className="font-mono text-xs font-semibold text-primary">{item.index}</span>
                 <h2 className="mt-2 text-sm font-semibold text-foreground">{item.title}</h2>
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.body}</p>
-              </div>
+              </SpotlightCard>
             ))}
           </div>
         </section>
 
-        <section aria-label="Get started" className="mt-16 rounded-2xl border border-border bg-surface p-6 sm:mt-20 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-8">
-          <div>
-            <h2 className="text-xl font-semibold tracking-[-0.03em] text-foreground">
-              Ready to organize your team’s work?
-            </h2>
-            <p className="mt-1.5 text-sm text-muted-foreground">
-              Set up a workspace in under a minute, invite your teammates, and start tracking tasks together.
-            </p>
-          </div>
-          <div className="mt-5 flex shrink-0 flex-wrap gap-3 sm:mt-0">
-            <Link className="workspace-primary-action rounded-full px-5" to="/register">
-              Get started free
-            </Link>
-            <Link className="workspace-secondary-action rounded-full px-5" to="/login">
-              Sign in
-            </Link>
-          </div>
+        <section aria-label="Get started" className="mt-16 sm:mt-20">
+          <SpotlightCard className="rounded-2xl border border-border bg-surface p-6 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-8">
+            <div>
+              <h2 className="text-xl font-semibold tracking-[-0.03em] text-foreground">
+                Ready to organize your team’s work?
+              </h2>
+              <p className="mt-1.5 text-sm text-muted-foreground">
+                Set up a workspace in under a minute, invite your teammates, and start tracking tasks together.
+              </p>
+            </div>
+            <div className="mt-5 flex shrink-0 flex-wrap gap-3 sm:mt-0">
+              <Magnet magnetStrength={6} padding={32}>
+                <Link className="workspace-primary-action rounded-full px-5" to="/register">
+                  Get started free
+                </Link>
+              </Magnet>
+              <Link className="workspace-secondary-action rounded-full px-5" to="/login">
+                Sign in
+              </Link>
+            </div>
+          </SpotlightCard>
         </section>
       </main>
 

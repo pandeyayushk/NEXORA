@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { ClipboardList, FolderKanban, ListTodo, LoaderCircle, Plus, RotateCw, Settings2, UsersRound } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { Magnet } from '@/components/reactbits/Magnet'
+import { SpotlightCard } from '@/components/reactbits/SpotlightCard'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { CreateWorkspaceDialog } from '@/features/workspaces/components/CreateWorkspaceDialog'
 import { useWorkspace } from '@/providers/useWorkspace'
@@ -56,7 +58,8 @@ export function OverviewPage() {
       {!loading && selectedWorkspace && (
         <div className="space-y-6">
           {error && <p className="auth-notice" role="status">Workspace list refresh failed: {error}</p>}
-          <section aria-labelledby="selected-workspace-heading" className="workspace-overview-panel">
+          <section aria-labelledby="selected-workspace-heading">
+            <SpotlightCard className="workspace-overview-panel">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="eyebrow mb-0">CURRENT WORKSPACE</p>
               <span className="workspace-role-badge">{selectedWorkspace.role === 'OWNER' ? 'Owner' : 'Member'}</span>
@@ -77,9 +80,11 @@ export function OverviewPage() {
                 This is the workspace currently selected in your navigation. Jump straight into your board, tasks, or team.
               </p>
               <div className="mt-4 flex flex-wrap items-center gap-2.5">
-                <Link className="workspace-primary-action rounded-full" to="/workspace-tasks">
-                  <ClipboardList aria-hidden="true" className="size-4" /> Open board
-                </Link>
+                <Magnet magnetStrength={6} padding={28}>
+                  <Link className="workspace-primary-action rounded-full" to="/workspace-tasks">
+                    <ClipboardList aria-hidden="true" className="size-4" /> Open board
+                  </Link>
+                </Magnet>
                 <Link className="workspace-secondary-action rounded-full" to="/tasks">
                   <ListTodo aria-hidden="true" className="size-4" /> My tasks
                 </Link>
@@ -91,6 +96,7 @@ export function OverviewPage() {
                 </Link>
               </div>
             </div>
+            </SpotlightCard>
           </section>
           <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
             <h3 className="text-sm font-semibold text-foreground">A focused place for your team</h3>

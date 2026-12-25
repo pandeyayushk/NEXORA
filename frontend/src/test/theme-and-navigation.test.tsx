@@ -4,6 +4,8 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { SiteIntroOverlay } from '@/components/shared/SiteIntroOverlay'
 import { PageLoader } from '@/components/shared/PageLoader'
+import { SpotlightCard } from '@/components/reactbits/SpotlightCard'
+import { Magnet } from '@/components/reactbits/Magnet'
 import { renderAppAt } from './render-app'
 import { server } from './server'
 
@@ -138,5 +140,19 @@ describe('public NEXORA landing page', () => {
     const loader = screen.getByRole('status')
     expect(loader).toHaveClass('page-loader', 'is-fullscreen')
     expect(loader).toHaveTextContent('Loading page…')
+  })
+
+  it('renders React Bits SpotlightCard and Magnet safely', async () => {
+    const user = userEvent.setup()
+    render(
+      <SpotlightCard>
+        <Magnet>
+          <button type="button">Magnetic action</button>
+        </Magnet>
+      </SpotlightCard>,
+    )
+    const button = screen.getByRole('button', { name: 'Magnetic action' })
+    await user.click(button)
+    expect(button).toBeInTheDocument()
   })
 })
