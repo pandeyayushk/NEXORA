@@ -40,7 +40,7 @@ export function SettingsPage() {
 
       <section
         aria-labelledby="appearance-heading"
-        className="mb-6 max-w-4xl rounded-2xl border border-border bg-surface p-6 shadow-xs sm:p-8"
+        className="mb-6 max-w-4xl rounded-2xl border border-border bg-surface p-4 shadow-xs sm:p-6 lg:p-8"
       >
         <div className="flex flex-col gap-5 border-b border-border pb-6 sm:flex-row sm:items-start sm:justify-between">
           <div>
@@ -147,7 +147,7 @@ export function SettingsPage() {
         </div>
       </section>
 
-      <section aria-labelledby="workspace-settings-heading" className="max-w-4xl rounded-2xl border border-border bg-surface p-6 shadow-xs sm:p-8">
+      <section aria-labelledby="workspace-settings-heading" className="max-w-4xl rounded-2xl border border-border bg-surface p-4 shadow-xs sm:p-6 lg:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-5">
           <div>
             <p className="eyebrow">SELECTED WORKSPACE</p>

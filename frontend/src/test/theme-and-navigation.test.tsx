@@ -40,6 +40,10 @@ describe('bright colorful theme palettes and top pill navigation', () => {
     expect(within(primaryNav).getByRole('link', { name: 'Members' })).toBeInTheDocument()
     expect(within(primaryNav).getByRole('link', { name: 'Settings' })).toBeInTheDocument()
 
+    const mobileNav = screen.getByRole('navigation', { name: 'Mobile navigation' })
+    expect(mobileNav).toHaveClass('mobile-navigation')
+    expect(within(mobileNav).getAllByRole('link')).toHaveLength(5)
+
     await user.click(within(primaryNav).getByRole('link', { name: 'Settings' }))
     expect(await screen.findByRole('heading', { name: 'Settings' })).toBeInTheDocument()
     expect(within(primaryNav).getByRole('link', { name: 'Settings' })).toHaveAttribute('aria-current', 'page')

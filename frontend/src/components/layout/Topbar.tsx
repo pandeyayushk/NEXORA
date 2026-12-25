@@ -49,12 +49,12 @@ export function Topbar() {
   return (
     <header className="top-navbar">
       <div className="top-navbar-inner">
-        <div className="flex min-w-0 items-center gap-2.5 xl:gap-3">
+        <div className="top-navbar-left">
           <NavLink aria-label="NEXORA overview" className="brand-lockup shrink-0" end to="/">
             <span aria-hidden="true" className="brand-symbol">N</span>
             <span className="hidden sm:inline lg:hidden xl:inline">NEXORA</span>
           </NavLink>
-          <div className="hidden lg:block">
+          <div className="hidden md:block">
             <WorkspaceSwitcher compact />
           </div>
         </div>
@@ -68,7 +68,7 @@ export function Topbar() {
           ))}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+        <div className="top-navbar-right">
           <ThemeToggle />
           <span
             aria-label={`Signed in as ${user?.name ?? user?.email ?? 'user'}`}

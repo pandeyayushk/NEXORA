@@ -111,11 +111,11 @@ export function WorkspaceTasksPage() {
 
   return (
     <section aria-labelledby="workspace-tasks-heading">
-      <div className="mb-8 flex flex-col gap-5 sm:mb-9 sm:flex-row sm:items-end sm:justify-between">
-        <div>
+      <div className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
+        <div className="[&>header]:mb-0">
           <PageHeader headingId="workspace-tasks-heading" title="Workspace tasks" description={`Move shared work forward in ${selectedWorkspace.name}.`} />
         </div>
-        <button className="dialog-primary-button shrink-0" onClick={() => { setEditingTask(null); setCreating(true) }} type="button">
+        <button className="dialog-primary-button w-full shrink-0 sm:w-auto" onClick={() => { setEditingTask(null); setCreating(true) }} type="button">
           <Plus aria-hidden="true" className="size-4" /> New task
         </button>
       </div>
