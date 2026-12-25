@@ -1,9 +1,9 @@
 import { createBrowserRouter } from 'react-router-dom'
 import { lazy, Suspense } from 'react'
-import { AppLayout } from '@/components/layout/AppLayout'
 import { NotFoundPage } from '@/components/shared/NotFoundPage'
-import { PublicOnlyRoute, RequireAuth } from '@/features/auth/components/AuthRouteGuards'
+import { HomeOrAppLayout, PublicOnlyRoute } from '@/features/auth/components/AuthRouteGuards'
 
+const LandingPage = lazy(() => import('@/features/landing/LandingPage').then((module) => ({ default: module.LandingPage })))
 const OverviewPage = lazy(() => import('@/features/overview/OverviewPage').then((module) => ({ default: module.OverviewPage })))
 const SettingsPage = lazy(() => import('@/features/settings/SettingsPage').then((module) => ({ default: module.SettingsPage })))
 const MyTasksPage = lazy(() => import('@/features/tasks/MyTasksPage').then((module) => ({ default: module.MyTasksPage })))
@@ -25,17 +25,14 @@ export const router = createBrowserRouter([
     ],
   },
   {
-    element: <RequireAuth />,
-    children: [{
-      element: <AppLayout />,
-      children: [
+    element: <HomeOrAppLayout landingElement={page(<LandingPage />)} />,
+    children: [
       { path: '/', element: page(<OverviewPage />) },
       { path: '/tasks', element: page(<MyTasksPage />) },
       { path: '/workspace-tasks', element: page(<WorkspaceTasksPage />) },
       { path: '/settings', element: page(<SettingsPage />) },
       { path: '/members', element: page(<MembersPage />) },
       { path: '*', element: <NotFoundPage /> },
-      ],
-    }],
+    ],
   },
 ])

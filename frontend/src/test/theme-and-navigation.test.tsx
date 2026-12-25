@@ -95,3 +95,27 @@ describe('bright colorful theme palettes and top pill navigation', () => {
     expect(window.localStorage.getItem('nexora-theme')).toBe('dark')
   })
 })
+
+describe('public NEXORA landing page', () => {
+  it('shows a minimal landing page for unauthenticated visitors with interactive views and palette dots', async () => {
+    const user = userEvent.setup()
+
+    renderAppAt('/')
+    expect(
+      await screen.findByRole('heading', { name: /Shared work,\s*minus the noise\./i }),
+    ).toBeInTheDocument()
+
+    expect(screen.getByRole('link', { name: /Start a workspace/i })).toHaveAttribute('href', '/register')
+    expect(screen.getAllByRole('link', { name: 'Sign in' })[0]).toHaveAttribute('href', '/login')
+
+    await user.click(screen.getByRole('tab', { name: 'My Tasks' }))
+    expect(screen.getByText('Review research notes')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('tab', { name: 'Members' }))
+    expect(screen.getByText('asha@studio.team')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Ocean Breeze' }))
+    expect(document.documentElement.dataset.palette).toBe('ocean')
+    expect(window.localStorage.getItem('nexora-palette')).toBe('ocean')
+  })
+})

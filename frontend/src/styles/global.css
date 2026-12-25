@@ -1244,7 +1244,8 @@ select:focus-visible {
 }
 
 .auth-page .theme-control-label,
-.top-navbar .theme-control-label {
+.top-navbar .theme-control-label,
+header .theme-control-label {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -1848,4 +1849,117 @@ select:focus-visible {
   .profile-placeholder { width: 2rem; height: 2rem; }
   .logout-button { min-height: 2.125rem; padding: 0 0.6rem; }
   .my-task-summary { flex-wrap: wrap; }
+}
+
+
+.landing-signin-link {
+  display: inline-flex;
+  min-height: 2.25rem;
+  align-items: center;
+  padding: 0 0.75rem;
+  border-radius: 9999px;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  font-weight: 560;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.landing-signin-link:hover {
+  background: var(--surface-elevated);
+  color: var(--foreground);
+}
+
+.landing-cta-pill {
+  display: inline-flex;
+  min-height: 2.25rem;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0 0.95rem;
+  border-radius: 9999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: opacity 140ms ease;
+}
+
+.landing-cta-pill:hover {
+  opacity: 0.9;
+}
+
+.landing-view-tab {
+  min-height: 2rem;
+  padding: 0 0.875rem;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 0.78rem;
+  font-weight: 580;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.landing-view-tab:hover {
+  color: var(--foreground);
+}
+
+.landing-view-tab.is-selected {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.landing-swatch-dot {
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 2px solid transparent;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+
+.landing-swatch-dot:hover {
+  transform: scale(1.12);
+}
+
+.landing-swatch-dot.is-selected {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--foreground);
+}
+
+.landing-frame {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  background: var(--surface);
+  box-shadow: 0 1.25rem 3rem color-mix(in srgb, var(--foreground) 5%, transparent);
+}
+
+.landing-stage {
+  border: 1px solid var(--border);
+  border-radius: 0.875rem;
+  background: color-mix(in srgb, var(--surface-elevated) 45%, var(--background));
+  padding: 0.875rem;
+}
+
+.landing-mini-card {
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  padding: 0.875rem;
+}
+
+@media (max-width: 24rem) {
+  .landing-signin-link {
+    padding: 0 0.5rem;
+    font-size: 0.75rem;
+  }
+
+  .landing-cta-pill {
+    padding: 0 0.7rem;
+    font-size: 0.75rem;
+  }
 }
