@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   ArrowDown,
   ArrowRight,
@@ -9,6 +9,7 @@ import {
   KanbanSquare,
   LayoutDashboard,
   ListTodo,
+  Play,
   RotateCcw,
   Settings2,
   UsersRound,
@@ -16,6 +17,7 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { AnimatedContent } from '@/components/reactbits/AnimatedContent'
+import { isSiteIntroActive, subscribeSiteIntroOpening } from '@/components/shared/siteIntroState'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 
 type DemoStatus = 'TODO' | 'IN_PROGRESS' | 'IN_REVIEW' | 'COMPLETED'
@@ -118,33 +120,50 @@ export function LandingPage() {
   const [status, setStatus] = useState<DemoStatus>('IN_PROGRESS')
   const [priority, setPriority] = useState<DemoPriority>('HIGH')
   const [workspace, setWorkspace] = useState<DemoWorkspace>('Product Team')
+  const [macEntered, setMacEntered] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
+  const [macAnimKey, setMacAnimKey] = useState(0)
+
+  useEffect(() => {
+    if (macEntered) return
+    const triggerEnter = () => {
+      window.requestAnimationFrame(() => setMacEntered(true))
+    }
+    if (!isSiteIntroActive()) {
+      const immediateId = window.requestAnimationFrame(triggerEnter)
+      return () => window.cancelAnimationFrame(immediateId)
+    }
+    const unsubscribe = subscribeSiteIntroOpening(triggerEnter)
+    const fallbackTimer = window.setTimeout(triggerEnter, 2000)
+    return () => {
+      unsubscribe()
+      window.clearTimeout(fallbackTimer)
+    }
+  }, [macEntered])
+
+  const replayMacIntro = () => {
+    setMacEntered(false)
+    setMacAnimKey((current) => current + 1)
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => setMacEntered(true))
+    })
+  }
 
   const currentMeta = statusMeta[status]
   const sample = workspaceSamples[workspace]
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-5 sm:px-8 sm:py-6">
-        <Link aria-label="NEXORA home" className="brand-lockup shrink-0" to="/">
-          <span aria-hidden="true" className="brand-symbol">N</span>
-          <span className="hidden sm:inline">NEXORA</span>
-        </Link>
-
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+      <div className="pointer-events-none fixed right-4 top-4 z-30 hidden sm:block">
+        <div className="pointer-events-auto rounded-full bg-surface/80 backdrop-blur-md">
           <ThemeToggle />
-          <Link className="landing-signin-link" to="/login">
-            Sign in
-          </Link>
-          <Link className="landing-cta-pill" to="/register">
-            <span>Create account</span>
-            <ArrowRight aria-hidden="true" className="size-3.5" />
-          </Link>
         </div>
-      </header>
+      </div>
 
-      <main className="mx-auto w-full max-w-6xl px-5 pb-24 pt-4 sm:px-8 sm:pt-8">
+      <main className="mx-auto w-full max-w-6xl px-4 pb-24 sm:px-8">
         <section aria-label="macOS showcase" className="macos-hero-stage">
-          <div className="macos-hardware">
+          <div className={`macos-hardware${macEntered ? ' is-entered' : ''}`} key={macAnimKey}>
             <div className="macos-bezel">
               <div aria-hidden="true" className="macos-notch">
                 <span className="macos-camera" />
@@ -166,27 +185,38 @@ export function LandingPage() {
 
                 <div className="macos-desktop-body">
                   <div className="macos-app-window">
-                    <div aria-hidden="true" className="macos-window-bar">
-                      <div className="flex items-center gap-1.5">
+                    <div className="macos-window-bar">
+                      <div aria-hidden="true" className="flex items-center gap-1.5">
                         <span className="macos-dot is-red" />
                         <span className="macos-dot is-yellow" />
                         <span className="macos-dot is-green" />
                       </div>
-                      <span className="macos-address-pill">nexora.app</span>
-                      <span className="w-10" />
+                      <span aria-hidden="true" className="macos-address-pill">nexora.app</span>
+                      <button
+                        aria-label="Replay MacBook intro animation"
+                        className="macos-replay-btn"
+                        onClick={replayMacIntro}
+                        title="Replay MacBook animation"
+                        type="button"
+                      >
+                        <Play aria-hidden="true" className="size-3" />
+                      </button>
                     </div>
 
                     <div className="macos-window-stage">
                       <span className="macos-wordmark">NEXORA</span>
-                      <p className="mt-3 max-w-md text-sm leading-6 text-muted-foreground sm:text-base">
+                      <p className="mt-2.5 max-w-md text-sm leading-6 text-muted-foreground sm:text-base">
                         Team workspaces, clear task boards, and a calm personal queue.
                       </p>
-                      <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                        <Link className="workspace-primary-action rounded-full px-6" to="/register">
+                      <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+                        <Link className="workspace-primary-action rounded-full px-5" to="/register">
                           Open a workspace
                           <ArrowRight aria-hidden="true" className="size-4" />
                         </Link>
-                        <a className="workspace-secondary-action rounded-full px-5" href="#details">
+                        <Link className="workspace-secondary-action rounded-full px-5" to="/login">
+                          Sign in
+                        </Link>
+                        <a className="workspace-secondary-action rounded-full px-4" href="#details">
                           See how it works
                           <ArrowDown aria-hidden="true" className="size-4 text-muted-foreground" />
                         </a>
@@ -220,7 +250,7 @@ export function LandingPage() {
 
         <section
           aria-labelledby="landing-hero-heading"
-          className="mt-20 grid items-center gap-12 border-t border-border pt-16 sm:mt-24 sm:pt-20 lg:grid-cols-12 lg:gap-12"
+          className="mt-8 grid items-center gap-12 border-t border-border pt-16 sm:mt-12 sm:pt-20 lg:grid-cols-12 lg:gap-12"
           id="details"
         >
           <AnimatedContent className="lg:col-span-6" distance={18}>

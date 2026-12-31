@@ -132,6 +132,9 @@ describe('public NEXORA landing page', () => {
 
     await user.click(screen.getByRole('button', { name: 'Marketing' }))
     expect(screen.getByText(/Publish spring launch announcement & press kit/i)).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Replay MacBook intro animation' }))
+    expect(document.querySelector('.macos-hardware')).toBeInTheDocument()
   })
 
   it('plays the full-screen NEXORA intro overlay on initial site open / refresh', () => {

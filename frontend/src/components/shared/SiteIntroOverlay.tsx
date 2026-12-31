@@ -1,33 +1,44 @@
 import { useEffect, useState } from 'react'
+import { markSiteIntroOpening, startSiteIntro } from './siteIntroState'
 
 type IntroPhase = 'writing' | 'focus-o' | 'portal' | 'done'
 
 const INTRO_WORD = 'NEXORA'
 
 export function SiteIntroOverlay() {
-  const [phase, setPhase] = useState<IntroPhase>(() =>
-    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      ? 'done'
-      : 'writing',
-  )
+  const [phase, setPhase] = useState<IntroPhase>(() => {
+    const reducedMotion =
+      typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reducedMotion) {
+      markSiteIntroOpening()
+      return 'done'
+    }
+    startSiteIntro()
+    return 'writing'
+  })
   const [visibleChars, setVisibleChars] = useState(0)
 
   useEffect(() => {
     if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      markSiteIntroOpening()
       return
     }
 
+    startSiteIntro()
     const timers: number[] = []
 
     for (let index = 1; index <= INTRO_WORD.length; index += 1) {
       timers.push(window.setTimeout(() => {
         setVisibleChars(index)
-      }, 90 + (index - 1) * 125))
+      }, 110 + (index - 1) * 145))
     }
 
-    timers.push(window.setTimeout(() => setPhase('focus-o'), 1020))
-    timers.push(window.setTimeout(() => setPhase('portal'), 1500))
-    timers.push(window.setTimeout(() => setPhase('done'), 2180))
+    timers.push(window.setTimeout(() => setPhase('focus-o'), 1180))
+    timers.push(window.setTimeout(() => {
+      setPhase('portal')
+      markSiteIntroOpening()
+    }, 1780))
+    timers.push(window.setTimeout(() => setPhase('done'), 2650))
 
     return () => {
       for (const timer of timers) window.clearTimeout(timer)
