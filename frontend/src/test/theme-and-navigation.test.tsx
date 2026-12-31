@@ -110,13 +110,14 @@ describe('bright colorful theme palettes and top pill navigation', () => {
 })
 
 describe('public NEXORA landing page', () => {
-  it('shows clear product features and interactive task workflow preview for visitors', async () => {
+  it('shows the macOS hero screen and interactive task workflow below scroll', async () => {
     const user = userEvent.setup()
 
     renderAppAt('/')
     expect(
       await screen.findByRole('heading', { name: /Keep every project, task, and teammate on the same page\./i }),
     ).toBeInTheDocument()
+    expect(document.querySelector('.macos-wordmark')).toHaveTextContent('NEXORA')
 
     expect(screen.getByRole('link', { name: /Create free workspace/i })).toHaveAttribute('href', '/register')
     expect(screen.getAllByRole('link', { name: 'Sign in' })[0]).toHaveAttribute('href', '/login')
@@ -131,10 +132,6 @@ describe('public NEXORA landing page', () => {
 
     await user.click(screen.getByRole('button', { name: 'Marketing' }))
     expect(screen.getByText(/Publish spring launch announcement & press kit/i)).toBeInTheDocument()
-
-    const replayButton = screen.getByRole('button', { name: 'Replay screen boot animation' })
-    await user.click(replayButton)
-    expect(document.querySelector('.landing-boot-overlay')).toBeInTheDocument()
   })
 
   it('plays the full-screen NEXORA intro overlay on initial site open / refresh', () => {
