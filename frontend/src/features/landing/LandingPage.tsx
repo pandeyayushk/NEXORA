@@ -156,7 +156,7 @@ export function LandingPage() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <div className="pointer-events-none fixed right-4 top-4 z-30 hidden sm:block">
-        <div className="pointer-events-auto rounded-full bg-surface/80 backdrop-blur-md">
+        <div className="pointer-events-auto">
           <ThemeToggle />
         </div>
       </div>
