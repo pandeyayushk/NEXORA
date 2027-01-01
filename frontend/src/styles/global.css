@@ -370,22 +370,22 @@ html::-webkit-scrollbar-track {
   position: sticky;
   top: 0;
   z-index: 30;
-  border-bottom: 1px solid var(--border);
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  background: color-mix(in srgb, var(--background) 86%, transparent);
   backdrop-filter: blur(0.875rem);
 }
 
 .top-navbar-inner {
   display: flex;
-  min-height: 4rem;
+  min-height: 3.75rem;
   width: 100%;
-  max-width: 84rem;
+  max-width: 82rem;
   margin: 0 auto;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.625rem 0.75rem;
-  padding: 0.625rem 1rem;
+  gap: 0.5rem 0.75rem;
+  padding: 0.55rem 1rem;
 }
 
 .top-navbar-left {
@@ -476,14 +476,52 @@ html::-webkit-scrollbar-track {
   display: none;
   max-width: 100%;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.2rem;
   overflow-x: auto;
   scrollbar-width: none;
-  padding: 0.3rem;
+  padding: 0.25rem;
   border: 1px solid var(--border);
   border-radius: 9999px;
+  background: var(--surface);
+  box-shadow: 0 0.25rem 0.875rem color-mix(in srgb, var(--foreground) 5%, transparent);
+}
+
+.top-account-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  background: var(--surface);
+}
+
+.top-account-action {
+  display: grid;
+  width: 2.125rem;
+  height: 2.125rem;
+  place-items: center;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--muted-foreground);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.top-account-action:hover:not(:disabled) {
   background: var(--surface-elevated);
-  box-shadow: 0 0.25rem 1rem color-mix(in srgb, var(--primary) 8%, transparent);
+  color: var(--foreground);
+}
+
+.top-account-action.is-danger:hover:not(:disabled) {
+  color: var(--destructive);
+}
+
+.top-account-action:disabled {
+  cursor: wait;
+  opacity: 0.65;
 }
 
 .top-nav-pill-bar::-webkit-scrollbar {

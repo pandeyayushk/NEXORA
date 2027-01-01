@@ -10,16 +10,15 @@ import {
   UsersRound,
 } from 'lucide-react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { WorkspaceSwitcher } from '@/features/workspaces/components/WorkspaceSwitcher'
 import { useAuth } from '@/providers/useAuth'
 
 const navItems = [
-  { to: '/', label: 'Overview', Icon: LayoutDashboard, end: true },
-  { to: '/workspace-tasks', label: 'Workspace tasks', Icon: ClipboardList, end: false },
-  { to: '/tasks', label: 'My Tasks', Icon: ListTodo, end: false },
-  { to: '/members', label: 'Members', Icon: UsersRound, end: false },
-  { to: '/settings', label: 'Settings', Icon: Settings2, end: false },
+  { to: '/', label: 'Overview', ariaLabel: 'Overview', Icon: LayoutDashboard, end: true },
+  { to: '/workspace-tasks', label: 'Board', ariaLabel: 'Workspace tasks', Icon: ClipboardList, end: false },
+  { to: '/tasks', label: 'My Tasks', ariaLabel: 'My Tasks', Icon: ListTodo, end: false },
+  { to: '/members', label: 'Members', ariaLabel: 'Members', Icon: UsersRound, end: false },
+  { to: '/settings', label: 'Settings', ariaLabel: 'Settings', Icon: Settings2, end: false },
 ]
 
 const topNavPillClass = ({ isActive }: { isActive: boolean }) =>
@@ -52,7 +51,7 @@ export function Topbar() {
         <div className="top-navbar-left">
           <NavLink aria-label="NEXORA overview" className="brand-lockup shrink-0" end to="/">
             <span aria-hidden="true" className="brand-symbol">N</span>
-            <span className="hidden sm:inline lg:hidden xl:inline">NEXORA</span>
+            <span className="sm:inline md:hidden">NEXORA</span>
           </NavLink>
           <div className="hidden md:block">
             <WorkspaceSwitcher compact />
@@ -60,8 +59,8 @@ export function Topbar() {
         </div>
 
         <nav aria-label="Primary navigation" className="top-nav-pill-bar">
-          {navItems.map(({ to, label, Icon, end }) => (
-            <NavLink className={topNavPillClass} end={end} key={to} to={to}>
+          {navItems.map(({ to, label, ariaLabel, Icon, end }) => (
+            <NavLink aria-label={ariaLabel} className={topNavPillClass} end={end} key={to} to={to}>
               <Icon aria-hidden="true" className="size-4 shrink-0" />
               <span>{label}</span>
             </NavLink>
@@ -69,34 +68,30 @@ export function Topbar() {
         </nav>
 
         <div className="top-navbar-right">
-          <ThemeToggle />
-          <Link
-            aria-label={`Signed in as ${user?.name ?? user?.email ?? 'user'}`}
-            className="profile-placeholder"
-            title={user?.name ?? user?.email ?? 'Profile'}
-            to="/profile"
-          >
-            <CircleUserRound aria-hidden="true" />
-          </Link>
-          <span className="hidden max-w-28 truncate text-sm font-medium text-muted-foreground 2xl:inline">
-            {user?.name}
-          </span>
-          <button
-            aria-label="Sign out"
-            className="logout-button"
-            disabled={loggingOut}
-            onClick={() => void handleLogout()}
-            type="button"
-          >
-            {loggingOut ? (
-              <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
-            ) : (
-              <LogOut aria-hidden="true" className="size-4" />
-            )}
-            <span className="hidden sm:inline lg:hidden xl:inline">
-              {loggingOut ? 'Signing out' : 'Sign out'}
-            </span>
-          </button>
+          <div className="top-account-pill">
+            <Link
+              aria-label={`Signed in as ${user?.name ?? user?.email ?? 'user'}`}
+              className="top-account-action"
+              title={user?.name ?? user?.email ?? 'Profile'}
+              to="/profile"
+            >
+              <CircleUserRound aria-hidden="true" className="size-4" />
+            </Link>
+            <button
+              aria-label="Sign out"
+              className="top-account-action is-danger"
+              disabled={loggingOut}
+              onClick={() => void handleLogout()}
+              title={loggingOut ? 'Signing out…' : 'Sign out'}
+              type="button"
+            >
+              {loggingOut ? (
+                <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+              ) : (
+                <LogOut aria-hidden="true" className="size-4" />
+              )}
+            </button>
+          </div>
         </div>
       </div>
     </header>
