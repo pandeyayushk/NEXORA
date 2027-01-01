@@ -44,7 +44,7 @@ export function SettingsPage() {
       />
 
       <AnimatedContent distance={14}>
-        <SpotlightCard aria-labelledby="appearance-heading" as="section" className="mb-6 max-w-4xl rounded-2xl border border-border bg-surface p-4 shadow-xs sm:p-6 lg:p-8">
+        <SpotlightCard aria-labelledby="appearance-heading" as="section" className="mb-6 max-w-4xl rounded-3xl border border-border/80 bg-surface p-4 shadow-xs sm:p-6 lg:p-8">
         <div className="flex flex-col gap-5 border-b border-border pb-6 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <h2 className="text-lg font-semibold tracking-[-0.025em] text-foreground" id="appearance-heading">Appearance</h2>
@@ -156,7 +156,7 @@ export function SettingsPage() {
       </AnimatedContent>
 
       <AnimatedContent delayMs={80} distance={14}>
-        <SpotlightCard aria-labelledby="workspace-settings-heading" as="section" className="max-w-4xl rounded-2xl border border-border bg-surface p-4 shadow-xs sm:p-6 lg:p-8">
+        <SpotlightCard aria-labelledby="workspace-settings-heading" as="section" className="max-w-4xl rounded-3xl border border-border/80 bg-surface p-4 shadow-xs sm:p-6 lg:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-5">
           <div>
             <p className="eyebrow"><ShinyText text="SELECTED WORKSPACE" /></p>

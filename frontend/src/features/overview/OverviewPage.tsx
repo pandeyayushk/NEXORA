@@ -110,7 +110,7 @@ export function OverviewPage() {
             </div>
           </SpotlightCard>
           <AnimatedContent delayMs={80} distance={16}>
-            <SpotlightCard as="section" className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
+            <SpotlightCard as="section" className="rounded-3xl border border-border/80 bg-surface p-5 sm:p-6">
               <h3 className="text-sm font-semibold text-foreground">A focused place for your team</h3>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">
                 Workspace members share the same home for collaboration. Use the top pill bar to glide between your board, personal tasks, members, and bright theme settings.

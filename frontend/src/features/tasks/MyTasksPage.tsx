@@ -176,7 +176,7 @@ export function MyTasksPage() {
       </div>
 
       {error && (
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/30 bg-surface px-4 py-3" role="alert">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-destructive/30 bg-surface px-4 py-3" role="alert">
           <span className="flex items-center gap-2 text-sm text-destructive"><CircleAlert aria-hidden="true" className="size-4" />{error}</span>
           <button className="task-refresh-button" onClick={() => void refresh()} type="button">Try again</button>
         </div>

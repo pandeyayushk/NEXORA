@@ -16,7 +16,7 @@ export function AuthPageFrame({ children }: PropsWithChildren) {
       </header>
       <div className="mx-auto grid w-full max-w-6xl flex-1 items-center py-10 sm:py-14">
         <AnimatedContent className="mx-auto w-full max-w-md" distance={18}>
-          <SpotlightCard className="rounded-2xl border border-border bg-surface p-6 shadow-xs sm:p-8">
+          <SpotlightCard className="rounded-3xl border border-border/80 bg-surface p-6 shadow-xs sm:p-8">
             {children}
           </SpotlightCard>
           <p className="mt-6 text-center text-xs text-muted-foreground">

@@ -125,16 +125,16 @@ export function WorkspaceTasksPage() {
         </Magnet>
       </div>
 
-      <SpotlightCard className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3">
+      <SpotlightCard className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/80 bg-surface px-4 py-3">
         <div className="flex items-center gap-3">
-          <span className="grid size-9 place-items-center rounded-lg bg-surface-elevated text-primary"><ClipboardList aria-hidden="true" className="size-4" /></span>
+          <span className="grid size-9 place-items-center rounded-xl bg-surface-elevated text-primary"><ClipboardList aria-hidden="true" className="size-4" /></span>
           <div><p className="text-sm font-semibold text-foreground">{selectedWorkspace.name}</p><p className="text-xs text-muted-foreground">{tasks.length} {tasks.length === 1 ? 'task' : 'tasks'} across all statuses</p></div>
         </div>
         <button className="task-refresh-button" disabled={loading} onClick={() => void refresh()} type="button"><RefreshCw aria-hidden="true" className="size-3.5" /> Refresh</button>
       </SpotlightCard>
 
       {error && (
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/30 bg-surface px-4 py-3" role="alert">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-destructive/30 bg-surface px-4 py-3" role="alert">
           <span className="flex items-center gap-2 text-sm text-destructive"><CircleAlert aria-hidden="true" className="size-4" />{error}</span>
           <button className="task-refresh-button" onClick={() => void refresh()} type="button">Try again</button>
         </div>
