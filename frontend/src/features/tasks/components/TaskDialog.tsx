@@ -80,7 +80,7 @@ export function TaskDialog({ open, task, members, onClose, onSave }: TaskDialogP
     }
   }
 
-  const fieldClass = 'auth-input min-h-11 w-full rounded-lg border border-input bg-surface px-3 text-sm text-foreground'
+  const fieldClass = 'auth-input min-h-11 w-full rounded-xl border border-input bg-surface px-3.5 text-sm text-foreground'
   const titleField = register('title')
   return (
     <dialog
@@ -150,7 +150,7 @@ export function TaskDialog({ open, task, members, onClose, onSave }: TaskDialogP
               </div>
             )}
           </div>
-          <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
+          <div className="flex flex-col-reverse gap-3 border-t border-border pt-4 sm:flex-row sm:justify-end">
             <button className="dialog-secondary-button" disabled={isSubmitting} onClick={close} type="button">Cancel</button>
             <button className="dialog-primary-button" disabled={isSubmitting} type="submit">
               {isSubmitting && <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />}

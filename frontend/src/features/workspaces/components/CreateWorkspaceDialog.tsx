@@ -98,7 +98,7 @@ export function CreateWorkspaceDialog({ open, onClose }: CreateWorkspaceDialogPr
               aria-describedby={errors.name ? `${nameId}-error` : undefined}
               aria-invalid={!!errors.name}
               autoComplete="off"
-              className="auth-input min-h-12 w-full rounded-lg border border-input bg-surface px-3.5 text-sm text-foreground"
+              className="auth-input min-h-12 w-full rounded-xl border border-input bg-surface px-3.5 text-sm text-foreground"
               id={nameId}
               placeholder="For example, Product team"
               {...nameField}
@@ -114,14 +114,14 @@ export function CreateWorkspaceDialog({ open, onClose }: CreateWorkspaceDialogPr
             <textarea
               aria-describedby={errors.description ? `${descriptionId}-error` : undefined}
               aria-invalid={!!errors.description}
-              className="auth-input min-h-28 w-full resize-y rounded-lg border border-input bg-surface px-3.5 py-3 text-sm text-foreground"
+              className="auth-input min-h-28 w-full resize-y rounded-xl border border-input bg-surface px-3.5 py-3 text-sm text-foreground"
               id={descriptionId}
               placeholder="What will your team work on together?"
               {...register('description')}
             />
             {errors.description && <p className="mt-1.5 text-xs text-destructive" id={`${descriptionId}-error`}>{errors.description.message}</p>}
           </div>
-          <div className="flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:justify-end">
+          <div className="flex flex-col-reverse gap-3 border-t border-border pt-4 sm:flex-row sm:justify-end">
             <button className="dialog-secondary-button" disabled={isSubmitting} onClick={handleClose} type="button">Cancel</button>
             <button className="dialog-primary-button" disabled={isSubmitting} type="submit">
               {isSubmitting && <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />}
